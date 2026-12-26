@@ -257,7 +257,7 @@
   <aside id="lab-drawer" class="fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[390px] max-h-[82vh] sm:max-h-none z-50 bg-[var(--card)] border-t sm:border-t-0 sm:border-l border-[var(--border)] rounded-t-3xl sm:rounded-none shadow-2xl transform translate-y-full sm:translate-y-0 sm:translate-x-full transition-transform duration-250 flex flex-col">
     <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
       <div>
-        <h1 class="text-sm font-bold">Navigation &amp; Comfort Lab</h1>
+        <h1 class="text-sm font-bold">Navigation &amp; Comfort Lab <span class="text-[11px] font-normal text-[var(--muted-foreground)]">v5</span></h1>
         <p class="text-xs text-[var(--muted-foreground)]">Compare perspectives for a 6yo &amp; a 40yo</p>
       </div>
       <button id="btn-close-drawer" type="button" aria-label="Close lab panel" class="w-8 h-8 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-sm font-bold">✕</button>
@@ -1100,7 +1100,7 @@
       {
         id: 'lamp_living', floor: 1, room: 'living', kind: 'lamp',
         label: 'Floor Lamp', verbOpen: 'Turn Lamp On', verbClose: 'Turn Lamp Off', icon: '💡',
-        pos: [-5.1, 1.0, 2.7], box: [0.95, 2.0, 0.95], interactSpot: [-4.0, 2.5], initial: 1
+        pos: [-5.3, 1.0, 3.65], box: [0.85, 2.0, 0.85], interactSpot: [-4.15, 3.1], initial: 1
       },
       // Floor 1 — Kitchen
       {
@@ -1201,7 +1201,7 @@
       [-3.75, -2.45, 0.2, 1.2],   // Coffee table
       [-5.6, -4.35, -3.05, -1.95],// Living toy chest
       [-2.05, -0.45, -4.5, -3.55],// Living sideboard
-      [-5.5, -4.75, 2.35, 3.05],  // Living lamp
+      [-5.9, -4.95, 3.25, 4.15],  // Living lamp (tucked cleanly in corner — no behind-lamp pocket!)
       [4.75, 6.0, 0.5, 3.65],     // Kitchen counter/cabinets
       [1.78, 3.12, 1.38, 2.72],   // Kitchen round table
       [1.35, 6.0, -4.5, -2.75],   // Staircase footprint (leaves stair entry hall wide open!)
@@ -1748,12 +1748,12 @@
         }
       }
 
-      // Living Room Floor Lamp (steady warm glow, never flashes)
+      // Living Room Floor Lamp (tucked cleanly in front-left corner, steady warm glow)
       {
         const on = State.interactives.lamp_living.anim;
-        drawCyl([-5.1, 0.04, 2.7], 0.26, 0.08, [0.52, 0.38, 0.26, 1]);
-        drawCyl([-5.1, 0.85, 2.7], 0.045, 1.6, [0.64, 0.48, 0.32, 1]);
-        drawCyl([-5.1, 1.68, 2.7], 0.34, 0.42, on > 0.5 ? [1.0, 0.92, 0.68, 1] : [0.85, 0.82, 0.75, 1], { emissive: on * 0.8 });
+        drawCyl([-5.3, 0.04, 3.65], 0.26, 0.08, [0.52, 0.38, 0.26, 1]);
+        drawCyl([-5.3, 0.85, 3.65], 0.045, 1.6, [0.64, 0.48, 0.32, 1]);
+        drawCyl([-5.3, 1.68, 3.65], 0.34, 0.42, on > 0.5 ? [1.0, 0.92, 0.68, 1] : [0.85, 0.82, 0.75, 1], { emissive: on * 0.8 });
       }
 
       // --- KITCHEN FURNITURE ---
@@ -2489,17 +2489,18 @@
         const height = lerp(7.8, 11.4, calm) * zoomScale * portScale;
         desiredFov = lerp(42, 28, calm) + portraitBoost * 5.0;
 
-        // Calm deadzone pan: tiny steps don't wiggle the camera, but walking toward ANY wall smoothly follows you!
-        const deadX = 0.85, deadZ = 0.70;
-        const maxPanX = lerp(3.2, 4.45, portraitBoost);
-        const maxPanZ = lerp(2.2, 2.85, portraitBoost);
+        // Calm deadzone pan: tiny steps don't wiggle, while walking to ANY corner keeps character well inside screen & above joystick!
+        const deadX = lerp(0.75, 0.40, portraitBoost);
+        const deadZ = lerp(0.65, 0.40, portraitBoost);
+        const maxPanX = lerp(3.4, 5.0, portraitBoost);
+        const maxPanZ = lerp(2.3, 3.5, portraitBoost);
         const targetPanX = clamp(p.x, -maxPanX, maxPanX);
         const targetPanZ = clamp(p.z, -maxPanZ, maxPanZ);
         if (Math.abs(targetPanX - c.panX) > deadX) {
-          c.panX = lerp(c.panX, targetPanX - Math.sign(targetPanX - c.panX) * deadX, clamp(dt * 4.5, 0, 1));
+          c.panX = lerp(c.panX, targetPanX - Math.sign(targetPanX - c.panX) * deadX, clamp(dt * 5.2, 0, 1));
         }
         if (Math.abs(targetPanZ - c.panZ) > deadZ) {
-          c.panZ = lerp(c.panZ, targetPanZ - Math.sign(targetPanZ - c.panZ) * deadZ, clamp(dt * 4.5, 0, 1));
+          c.panZ = lerp(c.panZ, targetPanZ - Math.sign(targetPanZ - c.panZ) * deadZ, clamp(dt * 5.2, 0, 1));
         }
         const tx = c.panX;
         const tz = c.panZ;
@@ -2863,7 +2864,7 @@
       gl.uniform3fv(loc.uSunColor, [1.0, 0.97, 0.89]);
       gl.uniform3fv(loc.uSkyColor, [0.95, 0.97, 1.0]);
       gl.uniform3fv(loc.uGroundColor, [0.76, 0.68, 0.58]);
-      gl.uniform3fv(loc.uLamp1Pos, [-5.1, 1.7, 2.7]);
+      gl.uniform3fv(loc.uLamp1Pos, [-5.3, 1.7, 3.65]);
       gl.uniform1f(loc.uLamp1On, State.interactives.lamp_living.anim);
       gl.uniform3fv(loc.uLamp2Pos, [-1.9, FLOOR_H + 1.1, -3.8]);
       gl.uniform1f(loc.uLamp2On, State.interactives.lamp_bedroom.anim);
