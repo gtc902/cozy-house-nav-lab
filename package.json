@@ -1,0 +1,12 @@
+{
+  "name": "cozy-house-nav-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first 3D 2-story house prototype for testing kid-friendly touch navigation and low-dizziness perspectives.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
