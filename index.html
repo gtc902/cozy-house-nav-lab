@@ -170,31 +170,40 @@
         </div>
       </div>
 
-      <!-- Row 2: Fast 1-Tap Perspective & Navigation Switchers (hidden in Kid Mode) -->
-      <div id="quick-switch-bar" class="pointer-events-auto flex flex-col sm:flex-row sm:items-center gap-1.5">
+      <!-- Row 2: Fast 1-Tap Perspective, Navigation & Camera Turn Switchers (hidden in Kid Mode) -->
+      <div id="quick-switch-bar" class="pointer-events-auto flex flex-col lg:flex-row lg:items-center gap-1">
         <!-- Perspectives -->
-        <div class="flex items-center gap-1 glass-pill bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl p-1 shadow-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="Camera perspective">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] px-2 shrink-0">View</span>
-          <button data-persp="dollhouse" class="persp-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Dollhouse</button>
-          <button data-persp="follow" class="persp-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Cozy Follow</button>
-          <button data-persp="room" class="persp-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Room Cam</button>
-          <button data-persp="firstperson" class="persp-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">1st Person</button>
+        <div class="flex items-center gap-1 glass-pill bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl p-0.5 sm:p-1 shadow-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="Camera perspective">
+          <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] px-1.5 sm:px-2 shrink-0">View</span>
+          <button data-persp="dollhouse" class="persp-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Dollhouse</button>
+          <button data-persp="follow" class="persp-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Cozy Follow</button>
+          <button data-persp="room" class="persp-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Room Cam</button>
+          <button data-persp="firstperson" class="persp-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">1st Person</button>
         </div>
 
         <!-- Navigation Patterns -->
-        <div class="flex items-center gap-1 glass-pill bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl p-1 shadow-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="Touch navigation mode">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] px-2 shrink-0">Move</span>
-          <button data-nav="tap" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Tap-to-Go</button>
-          <button data-nav="joystick" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Joystick</button>
-          <button data-nav="waypoints" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Waypoints</button>
-          <button data-nav="walklook" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Walk + Turn</button>
+        <div class="flex items-center gap-1 glass-pill bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl p-0.5 sm:p-1 shadow-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="Touch navigation mode">
+          <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] px-1.5 sm:px-2 shrink-0">Move</span>
+          <button data-nav="tap" class="nav-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Tap-to-Go</button>
+          <button data-nav="joystick" class="nav-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Joystick</button>
+          <button data-nav="waypoints" class="nav-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Waypoints</button>
+          <button data-nav="walklook" class="nav-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Walk + Turn</button>
+        </div>
+
+        <!-- Smart Camera Turn Patterns -->
+        <div class="flex items-center gap-1 glass-pill bg-[var(--card)]/88 border border-[var(--border)] rounded-2xl p-0.5 sm:p-1 shadow-sm overflow-x-auto no-scrollbar" role="tablist" aria-label="Smart camera turning mode">
+          <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)] px-1.5 sm:px-2 shrink-0">Turn</span>
+          <button data-autocam="manual" class="autocam-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Manual</button>
+          <button data-autocam="lazy" class="autocam-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Lazy</button>
+          <button data-autocam="peek" class="autocam-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Peek</button>
+          <button data-autocam="zones" class="autocam-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition">Zones</button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- Discovery / Hint Toast -->
-  <div id="toast" class="fixed top-36 sm:top-28 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden">
+  <div id="toast" class="fixed top-44 sm:top-28 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden">
     <div id="toast-inner" class="glass-pill bg-[var(--card)]/95 border border-[var(--border)] text-[var(--foreground)] px-4 py-2 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold whitespace-nowrap"></div>
   </div>
 
@@ -496,9 +505,15 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const lerp = (a, b, t) => a + (b - a) * t;
     const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const wrapAngle = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     const angleLerp = (a, b, t) => {
-      let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      const d = wrapAngle(b - a);
       return a + d * t;
+    };
+    const moveTowardAngle = (cur, target, maxStep) => {
+      const d = wrapAngle(target - cur);
+      if (Math.abs(d) <= maxStep) return cur + d;
+      return cur + Math.sign(d) * maxStep;
     };
 
     /* =========================================================================
@@ -1002,6 +1017,7 @@
     const State = {
       perspective: 'dollhouse', // 'dollhouse' | 'follow' | 'room' | 'firstperson'
       navMode: 'tap',           // 'tap' | 'joystick' | 'waypoints' | 'walklook'
+      autoCam: 'manual',        // 'manual' | 'lazy' | 'peek' | 'zones'
       transition: 'glide',      // 'glide' | 'fade'
       turnStyle: 'snap',        // 'snap' | 'drag'
       cutawayWalls: true,
@@ -1014,12 +1030,14 @@
       // Character explorer
       player: {
         x: -2.4, y: 0.0, z: 1.4,
+        prevX: -2.4, prevZ: 1.4,
         yaw: Math.PI,           // facing back wall initially
         walkCycle: 0,
         speed: 0,
         path: [],               // array of { x, z, floor, action? }
         pendingInteract: null,
-        climbing: null          // { fromFloor, toFloor, t }
+        climbing: null,         // { fromFloor, toFloor, t }
+        stairCooldown: 0
       },
 
       // Camera
@@ -1028,10 +1046,17 @@
         target: [-1.2, 1.1, 0],
         yaw: 0,                 // orbit yaw in radians
         targetYaw: 0,
+        baseYaw: 0,
         fpPitch: -0.05,
         fov: 38,
         fadeAlpha: 0,
-        lastRoom: 'living'
+        lastRoom: 'living',
+        activeZone: null,
+        manualOverrideTimer: 0,
+        intentTimer: 0,
+        intentAngle: 0,
+        peekZoom: 0,
+        statusLabel: ''
       },
 
       // Visual tap ripple on 3D floor
@@ -2143,6 +2168,8 @@
       if (Drag.moved && State.turnStyle === 'drag' && State.perspective !== 'room') {
         const sens = State.perspective === 'firstperson' ? 0.0042 : 0.006;
         State.cam.targetYaw -= dx * sens;
+        State.cam.baseYaw = State.cam.targetYaw;
+        State.cam.manualOverrideTimer = 2.6;
         if (State.perspective === 'firstperson') {
           // Gentle clamped pitch so horizon never goes nauseatingly vertical
           State.cam.fpPitch = clamp(State.cam.fpPitch - dy * 0.0028, -0.45, 0.35);
@@ -2224,6 +2251,8 @@
         const step = State.perspective === 'dollhouse' ? Math.PI / 2 : Math.PI / 4;
         State.cam.targetYaw += dir * step;
       }
+      State.cam.baseYaw = State.cam.targetYaw;
+      State.cam.manualOverrideTimer = 2.6;
       if (State.transition === 'fade') {
         triggerFadePulse();
         State.cam.yaw = State.cam.targetYaw;
@@ -2237,24 +2266,187 @@
     }
 
     /* =========================================================================
-       9. CAMERA PERSPECTIVE ENGINE + ANTI-DIZZINESS TUNING
+       9. CAMERA PERSPECTIVE ENGINE + MINIMAL SMART AUTO-TURN PATTERNS
        ========================================================================= */
+    function getSmartZone(x, z, floor) {
+      if (floor === 1) {
+        if (Math.abs(x) <= 0.65 && z > -1.4 && z < 1.8) {
+          return { id: 'f1_arch', label: 'Hallway Arch', yaw3: 0.0, yaw1: null, roomEye: [-0.2, 4.6, 7.6], roomTarget: [0.0, 1.15, -0.4] };
+        }
+        if (x < -3.0 && z < 1.2) {
+          return { id: 'f1_living_left', label: 'Toy Chest Corner', yaw3: 0.48, yaw1: 1.15, roomEye: [-0.8, 4.4, 6.2], roomTarget: [-4.4, 1.0, -1.5] };
+        }
+        if (x < 0) {
+          return { id: 'f1_living_main', label: 'Living Room', yaw3: 0.0, yaw1: 0.0, roomEye: [-2.4, 4.6, 7.6], roomTarget: [-3.1, 1.15, -1.6] };
+        }
+        if (z < -1.45) {
+          return { id: 'f1_stairs', label: 'Stair Hall', yaw3: -0.35, yaw1: -0.75, roomEye: [0.4, 4.9, 4.8], roomTarget: [2.9, 1.65, -3.2] };
+        }
+        if (x > 3.1) {
+          return { id: 'f1_kitchen_cab', label: 'Kitchen Cabinets', yaw3: -0.52, yaw1: -1.48, roomEye: [0.4, 4.3, 6.0], roomTarget: [4.8, 1.05, 1.6] };
+        }
+        return { id: 'f1_kitchen_main', label: 'Kitchen', yaw3: -0.22, yaw1: -0.95, roomEye: [1.6, 4.6, 7.8], roomTarget: [3.2, 1.15, -0.3] };
+      } else {
+        if (Math.abs(x) <= 0.65 && z > -1.4 && z < 1.8) {
+          return { id: 'f2_arch', label: 'Upstairs Arch', yaw3: 0.0, yaw1: null, roomEye: [-0.2, 7.7, 7.6], roomTarget: [0.0, 4.25, -0.2] };
+        }
+        if (x > 2.2 && z < -1.1) {
+          return { id: 'f2_stairs', label: 'Upstairs Landing', yaw3: -0.30, yaw1: Math.PI * 0.85, roomEye: [0.6, 7.6, 5.4], roomTarget: [3.4, 4.2, -1.6] };
+        }
+        if (x >= 0) {
+          return { id: 'f2_playroom', label: 'Playroom Nook', yaw3: -0.48, yaw1: -1.35, roomEye: [0.6, 7.5, 6.6], roomTarget: [4.3, 4.2, 0.9] };
+        }
+        if (x < -2.6 && z > 0.7) {
+          return { id: 'f2_wardrobe', label: 'Wardrobe Corner', yaw3: 0.52, yaw1: 1.48, roomEye: [-0.8, 7.5, 6.4], roomTarget: [-4.6, 4.4, 1.9] };
+        }
+        return { id: 'f2_bedroom', label: 'Cozy Bed', yaw3: 0.20, yaw1: 0.35, roomEye: [-2.0, 7.7, 7.4], roomTarget: [-3.5, 4.2, -2.0] };
+      }
+    }
+
+    function updateSmartCamera(dt) {
+      const p = State.player;
+      const c = State.cam;
+      const mode = State.autoCam;
+
+      if (c.manualOverrideTimer > 0) c.manualOverrideTimer = Math.max(0, c.manualOverrideTimer - dt);
+
+      const vx = (p.x - p.prevX) / Math.max(dt, 0.001);
+      const vz = (p.z - p.prevZ) / Math.max(dt, 0.001);
+      const moveSpd = Math.hypot(vx, vz);
+
+      let desiredPeekZoom = 0;
+      let status = '';
+
+      if (mode === 'manual') {
+        c.intentTimer = 0;
+        status = State.turnStyle === 'drag'
+          ? 'Manual · Drag'
+          : (State.perspective === 'dollhouse' ? 'Manual · 90°' : 'Manual · 45°');
+      } else if (mode === 'lazy') {
+        // Pattern #1: Intent-Only Lazy Follow (Deadzone + Ignore Backward + Slow Clamped Drift)
+        if (moveSpd > 0.45 && !p.climbing) {
+          const walkCamYaw = Math.atan2(-vx, -vz);
+          const diffFromCam = Math.abs(wrapAngle(walkCamYaw - c.yaw));
+          const isBackingUp = diffFromCam > 2.15; // > ~123 deg = walking backward, never spin!
+          if (!isBackingUp) {
+            if (Math.abs(wrapAngle(walkCamYaw - c.intentAngle)) < 0.75) {
+              c.intentTimer += dt;
+              c.intentAngle = angleLerp(c.intentAngle, walkCamYaw, clamp(dt * 3, 0, 1));
+            } else {
+              c.intentTimer = 0;
+              c.intentAngle = walkCamYaw;
+            }
+          } else {
+            c.intentTimer = Math.max(0, c.intentTimer - dt * 2.5);
+          }
+
+          if (c.intentTimer >= 0.72 && c.manualOverrideTimer <= 0) {
+            if (State.perspective === 'dollhouse') {
+              const goal = clamp(wrapAngle(walkCamYaw) * 0.42, -0.60, 0.60);
+              c.targetYaw = moveTowardAngle(c.targetYaw, goal, 0.42 * dt);
+              status = 'Lazy · Gentle Shift';
+            } else if (State.perspective === 'follow') {
+              const goal = clamp(wrapAngle(walkCamYaw), -0.95, 0.95);
+              c.targetYaw = moveTowardAngle(c.targetYaw, goal, 0.62 * dt);
+              status = 'Lazy · Guiding';
+            } else if (State.perspective === 'firstperson') {
+              c.targetYaw = moveTowardAngle(c.targetYaw, walkCamYaw, 0.80 * dt);
+              status = 'Lazy · Steering';
+            } else {
+              status = 'Lazy · Steady';
+            }
+          } else {
+            status = 'Lazy · Locked';
+          }
+        } else {
+          c.intentTimer = Math.max(0, c.intentTimer - dt * 2.5);
+          status = 'Lazy · Locked';
+        }
+      } else if (mode === 'peek') {
+        // Pattern #2: Furniture & Wall-Aware Contextual Peek (Zero drift in open space!)
+        if (c.manualOverrideTimer <= 0) {
+          if (p.climbing) {
+            const goingUp = p.climbing.toFloor > p.climbing.fromFloor;
+            if (State.perspective === 'firstperson') {
+              c.targetYaw = moveTowardAngle(c.targetYaw, goingUp ? -Math.PI / 2 : Math.PI / 2, 1.5 * dt);
+            } else if (State.perspective !== 'room') {
+              c.targetYaw = moveTowardAngle(c.targetYaw, -0.36, 0.9 * dt);
+            }
+            status = 'Peek · Stairs';
+          } else if (nearestInteractive) {
+            const it = nearestInteractive;
+            let peekYaw = c.baseYaw;
+            if (State.perspective === 'firstperson') {
+              if (it.kind !== 'stairs') {
+                peekYaw = Math.atan2(-(it.pos[0] - p.x), -(it.pos[2] - p.z));
+                c.targetYaw = moveTowardAngle(c.targetYaw, peekYaw, 1.45 * dt);
+              }
+            } else if (State.perspective !== 'room') {
+              if (it.pos[0] > 3.2) peekYaw = -0.50;
+              else if (it.pos[0] < -3.2) peekYaw = 0.50;
+              else if (it.pos[2] < -2.3) peekYaw = 0.0;
+              c.targetYaw = moveTowardAngle(c.targetYaw, peekYaw, 0.95 * dt);
+              if (it.target > 0.5 || it.bounce > 0.1) desiredPeekZoom = 1;
+            }
+            status = `Peek · ${it.label.split(' ').slice(-1)[0]}`;
+          } else {
+            // Relax gently back to calm base angle in Dollhouse/Follow; stay still in 1st Person
+            if (State.perspective === 'dollhouse' || State.perspective === 'follow') {
+              c.targetYaw = moveTowardAngle(c.targetYaw, c.baseYaw, 0.65 * dt);
+            }
+            status = 'Peek · Steady';
+          }
+        } else {
+          status = 'Peek · Paused';
+        }
+      } else if (mode === 'zones') {
+        // Pattern #3: Smart Zone Anchors (Few Fixed Sweet-Spots — zero continuous drift!)
+        const zone = getSmartZone(p.x, p.z, State.activeFloor);
+        if (zone.id !== c.activeZone) {
+          const prevZone = c.activeZone;
+          c.activeZone = zone.id;
+          if (prevZone && State.transition === 'fade' && State.perspective !== 'firstperson') {
+            triggerFadePulse();
+          }
+          if (c.manualOverrideTimer <= 0) {
+            if (State.perspective === 'dollhouse' || State.perspective === 'follow') {
+              c.targetYaw = zone.yaw3;
+              c.baseYaw = zone.yaw3;
+            } else if (State.perspective === 'firstperson' && zone.yaw1 !== null) {
+              c.targetYaw = zone.yaw1;
+            }
+          }
+        }
+        status = `Zone · ${zone.label}`;
+      }
+
+      c.peekZoom = lerp(c.peekZoom, desiredPeekZoom, clamp(dt * 4, 0, 1));
+      if (status !== c.statusLabel) {
+        c.statusLabel = status;
+        const cap = document.getElementById('turn-caption');
+        if (cap) cap.textContent = status;
+      }
+    }
+
     function updateCamera(dt) {
       const p = State.player;
       const c = State.cam;
       const calm = State.calmness / 100; // 0 = closer/wider, 1 = flatter/calmer
       const roomInfo = getRoomName(p.x, State.activeFloor);
 
-      // Smooth yaw interpolation (or instant when Fade is active)
-      const yawRate = State.transition === 'fade' ? 18 : 7.5;
-      c.yaw = lerp(c.yaw, c.targetYaw, clamp(dt * yawRate, 0, 1));
+      updateSmartCamera(dt);
+
+      // Shortest-arc smooth yaw interpolation (prevents 360° wraparound spins!)
+      const yawRate = State.transition === 'fade' ? 16 : (State.autoCam === 'manual' ? 7.5 : 4.6);
+      c.yaw = angleLerp(c.yaw, c.targetYaw, clamp(dt * yawRate, 0, 1));
 
       let desiredEye, desiredTarget, desiredFov;
       const floorBaseY = (State.activeFloor - 1) * FLOOR_H;
+      const zoomScale = 1 - c.peekZoom * 0.09;
 
       if (State.perspective === 'dollhouse') {
-        const dist = lerp(11.8, 16.5, calm);
-        const height = lerp(7.8, 11.4, calm);
+        const dist = lerp(11.8, 16.5, calm) * zoomScale;
+        const height = lerp(7.8, 11.4, calm) * zoomScale;
         desiredFov = lerp(42, 28, calm);
         // Very gentle deadzone follow so small steps barely shake the house!
         const tx = clamp(p.x * 0.45, -2.4, 2.4);
@@ -2266,8 +2458,8 @@
           tz + Math.cos(c.yaw) * dist
         ];
       } else if (State.perspective === 'follow') {
-        const dist = lerp(5.2, 8.2, calm);
-        const height = lerp(3.8, 6.2, calm);
+        const dist = lerp(5.2, 8.2, calm) * zoomScale;
+        const height = lerp(3.8, 6.2, calm) * zoomScale;
         desiredFov = lerp(52, 38, calm);
         desiredTarget = [p.x, p.y + 1.05, p.z];
         desiredEye = [
@@ -2276,15 +2468,25 @@
           p.z + Math.cos(c.yaw) * dist
         ];
       } else if (State.perspective === 'room') {
-        const rKey = roomInfo.id;
+        const useZones = State.autoCam === 'zones';
+        const zone = useZones ? getSmartZone(p.x, p.z, State.activeFloor) : null;
+        const rKey = useZones ? zone.id : roomInfo.id;
         if (rKey !== c.lastRoom) {
           c.lastRoom = rKey;
           if (State.transition === 'fade') triggerFadePulse();
         }
-        const preset = ROOM_CAMS[rKey] || ROOM_CAMS.living;
+        const preset = useZones
+          ? { eye: zone.roomEye, target: zone.roomTarget }
+          : (ROOM_CAMS[roomInfo.id] || ROOM_CAMS.living);
         desiredFov = lerp(46, 36, calm);
-        const zoomMul = lerp(0.92, 1.14, calm);
-        desiredTarget = preset.target;
+        const zoomMul = lerp(0.92, 1.14, calm) * zoomScale;
+        // Subtle look-at shift when Peek or Lazy is active in Room Cam
+        const panMix = State.autoCam === 'peek' ? 0.25 : (State.autoCam === 'lazy' ? 0.16 : 0);
+        desiredTarget = [
+          lerp(preset.target[0], p.x, panMix),
+          preset.target[1],
+          lerp(preset.target[2], p.z, panMix)
+        ];
         desiredEye = [
           preset.target[0] + (preset.eye[0] - preset.target[0]) * zoomMul,
           preset.target[1] + (preset.eye[1] - preset.target[1]) * zoomMul,
@@ -2306,7 +2508,7 @@
       // Apply camera smoothing (or snappy cut when fade transition + room cam)
       const smooth = State.perspective === 'firstperson'
         ? clamp(dt * 14, 0, 1)
-        : (State.transition === 'fade' && State.perspective === 'room' ? clamp(dt * 12, 0, 1) : clamp(dt * 4.8, 0, 1));
+        : (State.transition === 'fade' && State.perspective === 'room' ? clamp(dt * 12, 0, 1) : clamp(dt * 4.5, 0, 1));
 
       for (let i = 0; i < 3; i++) {
         c.eye[i] = lerp(c.eye[i], desiredEye[i], smooth);
@@ -2325,6 +2527,8 @@
       State.time += dt;
       State.floorRipple.age += dt;
       const p = State.player;
+      p.prevX = p.x;
+      p.prevZ = p.z;
       if (p.stairCooldown > 0) p.stairCooldown = Math.max(0, p.stairCooldown - dt);
 
       // Animate all interactive objects smoothly
@@ -2380,6 +2584,9 @@
             p.x = 4.2; p.z = -1.75; p.y = FLOOR_H;
           }
           p.yaw = 0; // face out into the room, away from stairs
+          if (State.perspective === 'firstperson' && State.autoCam !== 'manual') {
+            State.cam.targetYaw = Math.PI; // face out into the room on landing
+          }
           p.stairCooldown = 1.25; // prevent accidental bounce back onto stairs
           resolveCollisions(p, cl.toFloor);
           p.climbing = null;
@@ -2430,8 +2637,8 @@
                 const it = State.interactives[targetId];
                 if (it) {
                   p.yaw = Math.atan2(it.pos[0] - p.x, it.pos[2] - p.z);
-                  // In 1st person, gently orient camera toward the interactive object
-                  if (State.perspective === 'firstperson' && it.kind !== 'stairs') {
+                  // In 1st person, only auto-orient toward object if Auto-Turn is enabled (keep Manual 100% manual!)
+                  if (State.perspective === 'firstperson' && State.autoCam !== 'manual' && it.kind !== 'stairs') {
                     State.cam.targetYaw = Math.atan2(-(it.pos[0] - p.x), -(it.pos[2] - p.z));
                   }
                   triggerInteractive(targetId);
@@ -2637,6 +2844,13 @@
       walklook:  { name: 'Walk + Turn', hint: 'Walk with the thumb pad & tap ↺ / ↻ to snap-turn calmly (or enable Free Drag).' }
     };
 
+    const AUTOCAM_META = {
+      manual: { name: 'Manual', note: '100% manual turning only — zero automatic camera rotation.' },
+      lazy:   { name: 'Lazy',   note: 'Intent-only deadzone: ignores small wiggles & backing up, gently steers only on steady walks.' },
+      peek:   { name: 'Peek',   note: 'Locked in open space; softly angles & peeks toward chests, cabinets, curtains & stairs when near.' },
+      zones:  { name: 'Zones',  note: 'Zero continuous drift — smoothly frames fixed sweet-spot angles only when crossing into a new room zone.' }
+    };
+
     let toastTimer = null;
     function showToast(text, dur = 2100) {
       const box = document.getElementById('toast');
@@ -2664,21 +2878,28 @@
       }
     }
 
-    function comboKey() { return `${State.perspective}__${State.navMode}`; }
-    function comboLabel() { return `${PERSP_META[State.perspective].name} + ${NAV_META[State.navMode].name}`; }
+    function comboKey() { return `${State.perspective}__${State.navMode}__${State.autoCam}`; }
+    function comboLabel() { return `${PERSP_META[State.perspective].name} · ${NAV_META[State.navMode].name} · ${AUTOCAM_META[State.autoCam].name}`; }
 
     function updateControlsUI() {
       // Perspective pills
       document.querySelectorAll('.persp-btn').forEach(btn => {
         const on = btn.dataset.persp === State.perspective;
-        btn.className = `persp-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+        btn.className = `persp-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition ${
           on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
         }`;
       });
       // Nav pills
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const on = btn.dataset.nav === State.navMode;
-        btn.className = `nav-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+        btn.className = `nav-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition ${
+          on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      // Smart Camera Turn pills
+      document.querySelectorAll('.autocam-btn').forEach(btn => {
+        const on = btn.dataset.autocam === State.autoCam;
+        btn.className = `autocam-btn px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition ${
           on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
         }`;
       });
@@ -2690,8 +2911,7 @@
 
       const showTurn = State.perspective !== 'room';
       document.getElementById('turn-controls').classList.toggle('hidden', !showTurn);
-      document.getElementById('turn-caption').textContent =
-        State.turnStyle === 'drag' ? 'Drag or Snap' : (State.perspective === 'dollhouse' ? 'Snap 90°' : 'Snap 45°');
+      State.cam.statusLabel = ''; // force live refresh on next frame
 
       // Hint text
       document.getElementById('hint-text').textContent = NAV_META[State.navMode].hint;
@@ -2699,7 +2919,7 @@
       // Lab drawer insight card
       document.getElementById('combo-title').textContent = comboLabel();
       document.getElementById('combo-badge').textContent = PERSP_META[State.perspective].dizzy;
-      document.getElementById('combo-desc').textContent = PERSP_META[State.perspective].note;
+      document.getElementById('combo-desc').textContent = `${PERSP_META[State.perspective].note} Turn: ${AUTOCAM_META[State.autoCam].note}`;
       document.getElementById('rate-combo-name').textContent = comboLabel();
 
       // Comfort toggle buttons
@@ -2764,8 +2984,10 @@
         return;
       }
       container.innerHTML = entries.map(([k, v]) => {
-        const [pk, nk] = k.split('__');
-        const label = `${PERSP_META[pk]?.name || pk} + ${NAV_META[nk]?.name || nk}`;
+        const parts = k.split('__');
+        const pk = parts[0], nk = parts[1], ak = parts[2];
+        const turnPart = ak ? ` · ${AUTOCAM_META[ak]?.name || ak}` : '';
+        const label = `${PERSP_META[pk]?.name || pk} + ${NAV_META[nk]?.name || nk}${turnPart}`;
         return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
           <span class="font-medium truncate">${label}</span>
           <span class="shrink-0 text-[11px] font-semibold">6yo: ${v.kid || '–'} · 40yo: ${v.adult || '–'}</span>
@@ -2803,11 +3025,15 @@
         Sound.tap();
         if (State.transition === 'fade') triggerFadePulse();
         State.perspective = btn.dataset.persp;
+        State.cam.activeZone = null;
+        State.cam.manualOverrideTimer = 0;
         if (State.perspective === 'firstperson') {
           State.cam.targetYaw = 0; // face into room (-Z)
+          State.cam.baseYaw = 0;
           State.cam.fpPitch = -0.05;
         } else if (State.perspective === 'dollhouse') {
           State.cam.targetYaw = 0;
+          State.cam.baseYaw = 0;
         }
         updateControlsUI();
         showToast(`View: ${PERSP_META[State.perspective].name}`);
@@ -2820,6 +3046,19 @@
         State.navMode = btn.dataset.nav;
         updateControlsUI();
         showToast(`Controls: ${NAV_META[State.navMode].name}`);
+      });
+    });
+
+    document.querySelectorAll('.autocam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.tap();
+        State.autoCam = btn.dataset.autocam;
+        State.cam.activeZone = null;
+        State.cam.manualOverrideTimer = 0;
+        State.cam.intentTimer = 0;
+        State.cam.baseYaw = State.perspective === 'dollhouse' ? 0 : State.cam.yaw;
+        updateControlsUI();
+        showToast(`Turn: ${AUTOCAM_META[State.autoCam].name} — ${AUTOCAM_META[State.autoCam].note.split(':')[0]}`);
       });
     });
 
