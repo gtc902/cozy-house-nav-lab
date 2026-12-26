@@ -598,7 +598,11 @@
     `;
 
     const FS_SRC = `
-      precision mediump float;
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+      #else
+        precision mediump float;
+      #endif
       varying vec3 vNormal;
       varying vec3 vWorldPos;
       varying vec2 vUV;
@@ -631,27 +635,27 @@
         float ndl = max(dot(N, normalize(uSunDir)) * 0.62 + 0.38, 0.0);
         vec3 sun = uSunColor * ndl * (0.52 + uSunBoost * 0.14);
 
-        // Two cozy warm point lamps
+        // Two cozy warm point lamps (smooth continuous intensity, zero hard-cutoff flicker)
         vec3 lampLight = vec3(0.0);
-        if (uLamp1On > 0.5) {
+        if (uLamp1On > 0.01) {
           vec3 d1 = uLamp1Pos - vWorldPos;
-          float dist1 = length(d1);
+          float dist1 = length(d1) + 0.001;
           float att1 = 1.0 / (1.0 + 0.18 * dist1 * dist1);
-          float diff1 = max(dot(N, normalize(d1)) * 0.6 + 0.4, 0.0);
-          lampLight += vec3(1.0, 0.82, 0.48) * att1 * diff1 * 0.85;
+          float diff1 = max(dot(N, d1 / dist1) * 0.6 + 0.4, 0.0);
+          lampLight += vec3(1.0, 0.82, 0.48) * att1 * diff1 * 0.82 * uLamp1On;
         }
-        if (uLamp2On > 0.5) {
+        if (uLamp2On > 0.01) {
           vec3 d2 = uLamp2Pos - vWorldPos;
-          float dist2 = length(d2);
+          float dist2 = length(d2) + 0.001;
           float att2 = 1.0 / (1.0 + 0.22 * dist2 * dist2);
-          float diff2 = max(dot(N, normalize(d2)) * 0.6 + 0.4, 0.0);
-          lampLight += vec3(1.0, 0.78, 0.45) * att2 * diff2 * 0.9;
+          float diff2 = max(dot(N, d2 / dist2) * 0.6 + 0.4, 0.0);
+          lampLight += vec3(1.0, 0.78, 0.45) * att2 * diff2 * 0.88 * uLamp2On;
         }
 
         vec3 lit = base * (ambient + sun + lampLight) * vAO;
-        lit = mix(lit, base * 1.15, uEmissive);
-        // Soft interactive highlight warmth
-        lit += vec3(0.24, 0.19, 0.08) * uHighlight;
+        lit = mix(lit, base * 1.12, uEmissive);
+        // Steady, subtle warm interactive tint (no flashing)
+        lit += vec3(0.20, 0.16, 0.07) * uHighlight;
 
         gl_FragColor = vec4(lit, alpha);
       }
@@ -1097,41 +1101,41 @@
       {
         id: 'stairs_up', floor: 1, room: 'stairs', kind: 'stairs',
         label: 'Staircase Up', verbOpen: 'Go Upstairs', verbClose: 'Go Upstairs', icon: '⬆️',
-        pos: [2.8, 1.3, -3.55], box: [4.5, 2.8, 1.6], interactSpot: [0.65, -2.6]
+        pos: [2.8, 1.3, -3.55], box: [4.5, 2.8, 1.6], interactSpot: [1.0, -1.65]
       },
       {
         id: 'stairs_down', floor: 2, room: 'stairs', kind: 'stairs',
         label: 'Staircase Down', verbOpen: 'Go Downstairs', verbClose: 'Go Downstairs', icon: '⬇️',
-        pos: [3.2, 3.6, -3.55], box: [4.6, 1.6, 1.8], interactSpot: [4.9, -1.9]
+        pos: [3.2, 3.6, -3.55], box: [4.6, 1.6, 1.8], interactSpot: [4.2, -1.75]
       },
       // Floor 2 — Playroom
       {
         id: 'chest_upstairs', floor: 2, room: 'playroom', kind: 'chest',
         label: 'Treasure Chest', verbOpen: 'Open Treasure Chest', verbClose: 'Close Chest', icon: '👑',
-        pos: [4.5, 3.68, 1.7], box: [1.35, 1.1, 1.2], interactSpot: [3.3, 1.7],
+        pos: [4.5, 3.68, 1.85], box: [1.35, 1.1, 1.2], interactSpot: [3.25, 1.85],
         surpriseId: 'crown', surpriseTitle: 'Golden Crown', surpriseMsg: 'Whoa! A sparkly golden crown!'
       },
       {
         id: 'cabinet_upstairs', floor: 2, room: 'playroom', kind: 'cabinet',
         label: 'Toy Cabinet', verbOpen: 'Open Toy Cabinet', verbClose: 'Close Cabinet', icon: '🚂',
-        pos: [5.25, 3.8, -0.5], box: [1.0, 1.4, 1.6], interactSpot: [4.0, -0.5]
+        pos: [5.25, 3.8, -0.25], box: [1.0, 1.4, 1.6], interactSpot: [3.95, -0.25]
       },
       {
         id: 'curtain_playroom', floor: 2, room: 'playroom', kind: 'curtain',
         label: 'Playroom Curtains', verbOpen: 'Open Playroom Curtains', verbClose: 'Close Curtains', icon: '☁️',
-        pos: [5.72, 4.85, 2.85], box: [0.7, 1.6, 1.7], interactSpot: [4.5, 2.85]
+        pos: [5.72, 4.85, 2.85], box: [0.7, 1.6, 1.7], interactSpot: [4.45, 2.85]
       },
       // Floor 2 — Bedroom
       {
         id: 'bed_upstairs', floor: 2, room: 'bedroom', kind: 'bed',
         label: 'Cozy Bed', verbOpen: 'Bounce on Bed!', verbClose: 'Bounce on Bed!', icon: '🛏️',
-        pos: [-4.2, 3.65, -2.4], box: [2.3, 1.1, 2.6], interactSpot: [-2.4, -1.8],
+        pos: [-4.2, 3.65, -2.4], box: [2.3, 1.1, 2.6], interactSpot: [-2.35, -1.8],
         surpriseId: 'bed', surpriseTitle: 'Cozy Bed Bounce', surpriseMsg: 'Boing! Super bouncy patchwork quilt!'
       },
       {
         id: 'wardrobe_bedroom', floor: 2, room: 'bedroom', kind: 'wardrobe',
         label: 'Tall Wardrobe', verbOpen: 'Open Wardrobe', verbClose: 'Close Wardrobe', icon: '🚀',
-        pos: [-5.2, 4.25, 2.0], box: [1.1, 2.2, 1.75], interactSpot: [-3.9, 2.0],
+        pos: [-5.2, 4.25, 2.0], box: [1.1, 2.2, 1.75], interactSpot: [-3.85, 2.0],
         surpriseId: 'rocket', surpriseTitle: 'Toy Rocket', surpriseMsg: 'Blast off! A red rocket hid in the wardrobe!'
       },
       {
@@ -1143,12 +1147,12 @@
       {
         id: 'lamp_bedroom', floor: 2, room: 'bedroom', kind: 'lamp',
         label: 'Bedside Nightlight', verbOpen: 'Turn Nightlight On', verbClose: 'Turn Nightlight Off', icon: '🌙',
-        pos: [-1.9, 4.25, -3.75], box: [0.65, 0.75, 0.65], interactSpot: [-1.9, -2.65], initial: 1
+        pos: [-1.9, 4.25, -3.75], box: [0.55, 0.65, 0.55], interactSpot: [-1.9, -2.65], initial: 1
       },
       {
         id: 'curtain_bedroom', floor: 2, room: 'bedroom', kind: 'curtain',
         label: 'Bedroom Curtains', verbOpen: 'Open Bedroom Curtains', verbClose: 'Close Curtains', icon: '🌈',
-        pos: [-3.5, 4.85, -4.25], box: [2.1, 1.6, 0.7], interactSpot: [-2.5, -2.7]
+        pos: [-3.5, 4.85, -4.25], box: [2.1, 1.6, 0.7], interactSpot: [-2.4, -2.65]
       }
     ];
 
@@ -1165,27 +1169,27 @@
 
     /* Walkable obstacles (2D AABB per floor: [minX, maxX, minZ, maxZ]) */
     const OBSTACLES_F1 = [
-      [-6.0, -4.3, -0.7, 1.9],    // Sofa
-      [-3.8, -2.4, 0.1, 1.3],     // Coffee table
-      [-5.6, -4.3, -3.1, -1.9],   // Living toy chest
-      [-2.1, -0.4, -4.5, -3.5],   // Living sideboard
-      [-5.6, -4.7, 2.2, 3.2],     // Living lamp
-      [4.7, 6.0, 0.4, 3.8],       // Kitchen counter/cabinets
-      [1.7, 3.2, 1.3, 2.8],       // Kitchen round table
-      [0.6, 6.0, -4.5, -2.65],    // Staircase footprint
-      [-0.25, 0.25, -4.5, -1.5],  // Center dividing wall (back half)
-      [-0.25, 0.25, 1.9, 4.5]     // Center dividing wall (front half)
+      [-6.0, -4.4, -0.65, 1.85],  // Sofa
+      [-3.75, -2.45, 0.2, 1.2],   // Coffee table
+      [-5.6, -4.35, -3.05, -1.95],// Living toy chest
+      [-2.05, -0.45, -4.5, -3.55],// Living sideboard
+      [-5.5, -4.75, 2.35, 3.05],  // Living lamp
+      [4.75, 6.0, 0.5, 3.65],     // Kitchen counter/cabinets
+      [1.78, 3.12, 1.38, 2.72],   // Kitchen round table
+      [1.35, 6.0, -4.5, -2.75],   // Staircase footprint (leaves stair entry hall wide open!)
+      [-0.2, 0.2, -4.5, -1.55],   // Center dividing wall (back half)
+      [-0.2, 0.2, 1.95, 4.5]      // Center dividing wall (front half)
     ];
 
     const OBSTACLES_F2 = [
-      [-5.6, -3.0, -4.0, -1.2],   // Bedroom bed
-      [-5.9, -4.6, 1.1, 2.9],     // Bedroom wardrobe
-      [-2.4, -1.4, -4.3, -3.3],   // Nightstand
-      [4.6, 6.0, -1.4, 0.4],      // Playroom toy cabinet
-      [3.9, 5.2, 1.1, 2.3],       // Playroom treasure chest
-      [0.5, 5.8, -4.5, -2.5],     // Stairwell opening + railing
-      [-0.25, 0.25, -4.5, -1.5],  // Upstairs center dividing wall (back)
-      [-0.25, 0.25, 1.9, 4.5]     // Upstairs center dividing wall (front)
+      [-5.5, -3.05, -3.85, -1.2], // Bedroom bed
+      [-5.85, -4.72, 1.15, 2.85], // Bedroom wardrobe
+      [-2.35, -1.45, -4.25, -3.35],// Nightstand
+      [4.75, 6.0, -1.05, 0.55],   // Playroom toy cabinet (plenty of landing clearance!)
+      [3.95, 5.15, 1.25, 2.45],   // Playroom treasure chest
+      [0.55, 5.8, -4.5, -2.55],   // Stairwell opening + railing
+      [-0.2, 0.2, -4.5, -1.55],   // Upstairs center dividing wall (back)
+      [-0.2, 0.2, 1.95, 4.5]      // Upstairs center dividing wall (front)
     ];
 
     /* Guided Waypoint Pads per floor */
@@ -1195,13 +1199,13 @@
       { id: 'wp_liv_back',  floor: 1, x: -2.6, z: -2.5, label: 'Chest & Window' },
       { id: 'wp_arch_1',    floor: 1, x: 0.0,  z: 0.2,  label: 'Hall Arch' },
       { id: 'wp_kit_mid',   floor: 1, x: 3.7,  z: 1.5,  label: 'Kitchen Cabinets' },
-      { id: 'wp_stairs_1',  floor: 1, x: 0.65, z: -2.4, label: 'Go Upstairs ↑', triggers: 'stairs_up' },
+      { id: 'wp_stairs_1',  floor: 1, x: 1.0,  z: -1.65, label: 'Go Upstairs ↑', triggers: 'stairs_up' },
       // Floor 2
-      { id: 'wp_stairs_2',  floor: 2, x: 4.9,  z: -1.8, label: 'Go Downstairs ↓', triggers: 'stairs_down' },
-      { id: 'wp_play_mid',  floor: 2, x: 2.8,  z: 1.4,  label: 'Treasure Nook' },
+      { id: 'wp_stairs_2',  floor: 2, x: 4.2,  z: -1.75, label: 'Go Downstairs ↓', triggers: 'stairs_down' },
+      { id: 'wp_play_mid',  floor: 2, x: 2.8,  z: 1.5,  label: 'Treasure Nook' },
       { id: 'wp_arch_2',    floor: 2, x: 0.0,  z: 0.2,  label: 'Upstairs Arch' },
       { id: 'wp_bed_mid',   floor: 2, x: -2.3, z: -1.6, label: 'Cozy Bed' },
-      { id: 'wp_wardrobe',  floor: 2, x: -3.5, z: 1.9,  label: 'Wardrobe' }
+      { id: 'wp_wardrobe',  floor: 2, x: -3.6, z: 1.9,  label: 'Wardrobe' }
     ];
 
     /* Curated Room-Framed Camera Vantages */
@@ -1227,31 +1231,69 @@
       }
     }
 
+    const PLAYER_RADIUS = 0.28;
+
     function isBlocked(x, z, floor) {
-      const margin = 0.34;
-      if (x < -5.65 + margin || x > 5.65 - margin || z < -4.2 + margin || z > 4.2 - margin) return true;
+      const r = PLAYER_RADIUS;
+      if (x < -5.55 + r || x > 5.55 - r || z < -4.15 + r || z > 4.15 - r) return true;
       const obs = floor === 1 ? OBSTACLES_F1 : OBSTACLES_F2;
       for (let i = 0; i < obs.length; i++) {
         const [x0, x1, z0, z1] = obs[i];
-        if (x > x0 - margin && x < x1 + margin && z > z0 - margin && z < z1 + margin) return true;
+        const cx = clamp(x, x0, x1);
+        const cz = clamp(z, z0, z1);
+        if (Math.hypot(x - cx, z - cz) < r) return true;
       }
       return false;
+    }
+
+    /* Smooth Circle-vs-AABB collision push-out: impossible to ever get stuck! */
+    function resolveCollisions(pos, floor) {
+      const r = PLAYER_RADIUS;
+      const obs = floor === 1 ? OBSTACLES_F1 : OBSTACLES_F2;
+      for (let iter = 0; iter < 3; iter++) {
+        pos.x = clamp(pos.x, -5.55 + r, 5.55 - r);
+        pos.z = clamp(pos.z, -4.15 + r, 4.15 - r);
+        for (let i = 0; i < obs.length; i++) {
+          const [x0, x1, z0, z1] = obs[i];
+          const cx = clamp(pos.x, x0, x1);
+          const cz = clamp(pos.z, z0, z1);
+          const dx = pos.x - cx;
+          const dz = pos.z - cz;
+          const dist = Math.hypot(dx, dz);
+          if (dist < r) {
+            if (dist > 1e-5) {
+              const push = r - dist;
+              pos.x += (dx / dist) * push;
+              pos.z += (dz / dist) * push;
+            } else {
+              // Strictly inside box: push out along nearest edge
+              const dLeft = Math.abs(pos.x - x0);
+              const dRight = Math.abs(x1 - pos.x);
+              const dBack = Math.abs(pos.z - z0);
+              const dFront = Math.abs(z1 - pos.z);
+              const m = Math.min(dLeft, dRight, dBack, dFront);
+              if (m === dLeft) pos.x = x0 - r;
+              else if (m === dRight) pos.x = x1 + r;
+              else if (m === dBack) pos.z = z0 - r;
+              else pos.z = z1 + r;
+            }
+          }
+        }
+      }
     }
 
     function tryMovePlayer(dx, dz) {
       const p = State.player;
       const fl = State.activeFloor;
-      let nx = p.x, nz = p.z;
-      if (!isBlocked(p.x + dx, p.z, fl)) nx = p.x + dx;
-      if (!isBlocked(nx, p.z + dz, fl)) nz = p.z + dz;
-      p.x = nx;
-      p.z = nz;
+      p.x += dx;
+      p.z += dz;
+      resolveCollisions(p, fl);
 
-      // Auto stair trigger when walking onto stair entry with joystick/keys!
-      if (!p.climbing) {
-        if (fl === 1 && p.x > 0.25 && p.x < 1.35 && p.z < -2.35 && dz < -0.005) {
+      // Deliberate stair trigger: only fires when actively pushing into the stairs & cooldown elapsed
+      if (!p.climbing && (p.stairCooldown || 0) <= 0) {
+        if (fl === 1 && p.x > 0.50 && p.x < 1.35 && p.z < -2.65 && dz < -0.01) {
           startStairClimb(1, 2);
-        } else if (fl === 2 && p.x > 4.4 && p.x < 5.5 && p.z < -2.05 && dz < -0.005) {
+        } else if (fl === 2 && p.x > 4.25 && p.x < 5.35 && p.z < -2.18 && dz < -0.01) {
           startStairClimb(2, 1);
         }
       }
@@ -1279,10 +1321,10 @@
         p.path = buildFloorPath(p.x, p.z, tx, tz, targetFloor);
       } else {
         // Walk to stairs first, climb, then finish on targetFloor
-        const stairEntry = State.activeFloor === 1 ? [0.65, -2.5] : [4.9, -1.9];
+        const stairEntry = State.activeFloor === 1 ? [1.0, -1.65] : [4.2, -1.75];
         const firstLeg = buildFloorPath(p.x, p.z, stairEntry[0], stairEntry[1], State.activeFloor);
         firstLeg.push({ climbTo: targetFloor });
-        const landStart = targetFloor === 2 ? [4.9, -1.9] : [0.65, -2.5];
+        const landStart = targetFloor === 2 ? [4.2, -1.75] : [1.0, -1.65];
         const secondLeg = buildFloorPath(landStart[0], landStart[1], tx, tz, targetFloor);
         p.path = [...firstLeg, ...secondLeg];
       }
@@ -1394,12 +1436,11 @@
     function hintGlow(id) {
       if (!State.kidHints) return 0;
       const it = State.interactives[id];
-      if (!it) return 0;
+      if (!it || it.kind === 'lamp') return 0;
       const undiscovered = it.surpriseId && !State.discovered.has(it.surpriseId);
-      const pulse = 0.5 + 0.5 * Math.sin(State.time * 3.6 + it.pos[0]);
-      if (nearestInteractive && nearestInteractive.id === id) return 0.55 + 0.3 * pulse;
-      if (undiscovered) return 0.14 + 0.22 * pulse;
-      return 0.06;
+      if (nearestInteractive && nearestInteractive.id === id) return 0.22;
+      if (undiscovered) return 0.06;
+      return 0;
     }
 
     /* Compute which outer walls should cut away based on camera position */
@@ -1431,12 +1472,6 @@
     function drawHingedDoor(hingePos, offset, size, angleY, color, opts = {}) {
       const pivotM = Mat4.fromTRS(hingePos, [0, angleY, 0], [1, 1, 1]);
       drawBox(offset, size, color, { ...opts, parent: pivotM });
-      // Cute wooden/brass knob
-      const knobX = offset[0] > 0 ? offset[0] * 1.65 : offset[0] < 0 ? offset[0] * 1.65 : 0;
-      const knobZ = offset[2] !== 0 ? offset[2] * 1.65 : (size[2] * 0.5 + 0.05);
-      const knobOff = size[0] > size[2]
-        ? [offset[0] * 1.65, 0.05, size[2] * 0.5 + 0.04]
-        : [offset[0] - Math.sign(size[0]) * 0.08, 0.05, offset[2] * 1.65];
       if (opts.knobSide === 'front') {
         drawSphere([offset[0] * 1.62, 0.02, size[2] * 0.5 + 0.045], 0.05, [0.88, 0.72, 0.35, 1], { parent: pivotM });
       } else if (opts.knobSide === 'left') {
@@ -1452,34 +1487,34 @@
       const isBack = orient === 'back';
       const parentM = Mat4.fromTRS(centerPos, [0, isBack ? 0 : -Math.PI / 2, 0], [1, 1, 1]);
 
-      // Window frame & sky view
-      drawBox([0, 0, -0.02], [1.9, 1.45, 0.08], [0.97, 0.95, 0.91, 1], { parent: parentM });
-      drawBox([0, 0, 0.03], [1.68, 1.24, 0.03], [1, 1, 1, 1], { parent: parentM, tex: Textures.skyWindow, emissive: 0.45 + openT * 0.25 });
+      // Window frame & sky view (clean depth separation so zero Z-fighting)
+      drawBox([0, 0, 0.01], [1.9, 1.45, 0.06], [0.97, 0.95, 0.91, 1], { parent: parentM });
+      drawBox([0, 0, 0.065], [1.68, 1.24, 0.025], [1, 1, 1, 1], { parent: parentM, tex: Textures.skyWindow, emissive: 0.45 + openT * 0.25 });
       // Sill
-      drawBox([0, -0.76, 0.14], [2.05, 0.1, 0.28], [0.93, 0.87, 0.78, 1], { parent: parentM });
+      drawBox([0, -0.76, 0.16], [2.05, 0.1, 0.26], [0.93, 0.87, 0.78, 1], { parent: parentM });
       // Curtain rod
-      drawCyl([0, 0.82, 0.16], 0.04, 2.25, [0.58, 0.41, 0.28, 1], { parent: parentM, rot: [0, 0, Math.PI / 2] });
-      drawSphere([-1.14, 0.82, 0.16], 0.07, [0.86, 0.68, 0.34, 1], { parent: parentM });
-      drawSphere([1.14, 0.82, 0.16], 0.07, [0.86, 0.68, 0.34, 1], { parent: parentM });
+      drawCyl([0, 0.82, 0.19], 0.04, 2.25, [0.58, 0.41, 0.28, 1], { parent: parentM, rot: [0, 0, Math.PI / 2] });
+      drawSphere([-1.14, 0.82, 0.19], 0.07, [0.86, 0.68, 0.34, 1], { parent: parentM });
+      drawSphere([1.14, 0.82, 0.19], 0.07, [0.86, 0.68, 0.34, 1], { parent: parentM });
 
       // Left & Right curtains gather outward when openT -> 1
       const panelW = lerp(0.92, 0.32, openT);
       const shiftX = lerp(0.46, 0.84, openT);
-      drawBox([-shiftX, -0.02, 0.17], [panelW, 1.56, 0.09], curtainColor, { parent: parentM, tex: Textures.curtainStripe, uvScale: [1.5, 1], highlight: hl });
-      drawBox([shiftX, -0.02, 0.17], [panelW, 1.56, 0.09], curtainColor, { parent: parentM, tex: Textures.curtainStripe, uvScale: [1.5, 1], highlight: hl });
+      drawBox([-shiftX, -0.02, 0.20], [panelW, 1.56, 0.08], curtainColor, { parent: parentM, tex: Textures.curtainStripe, uvScale: [1.5, 1], highlight: hl });
+      drawBox([shiftX, -0.02, 0.20], [panelW, 1.56, 0.08], curtainColor, { parent: parentM, tex: Textures.curtainStripe, uvScale: [1.5, 1], highlight: hl });
 
       // Little bluebird surprise on Living Room windowsill when opened!
       if (id === 'curtain_living' && openT > 0.25) {
         const hop = Math.abs(Math.sin(State.time * 5.2)) * 0.09;
         const s = clamp((openT - 0.25) / 0.5, 0, 1);
-        drawSphere([0, -0.58 + hop, 0.17], [0.22*s, 0.18*s, 0.24*s], [0.28, 0.66, 0.94, 1], { parent: parentM });
-        drawSphere([0.07*s, -0.49 + hop, 0.25*s], 0.08*s, [0.28, 0.66, 0.94, 1], { parent: parentM });
-        drawBox([0.09*s, -0.49 + hop, 0.33*s], [0.06*s, 0.04*s, 0.09*s], [0.98, 0.72, 0.2, 1], { parent: parentM });
+        drawSphere([0, -0.58 + hop, 0.20], [0.22*s, 0.18*s, 0.24*s], [0.28, 0.66, 0.94, 1], { parent: parentM });
+        drawSphere([0.07*s, -0.49 + hop, 0.28*s], 0.08*s, [0.28, 0.66, 0.94, 1], { parent: parentM });
+        drawBox([0.09*s, -0.49 + hop, 0.36*s], [0.06*s, 0.04*s, 0.09*s], [0.98, 0.72, 0.2, 1], { parent: parentM });
       }
 
       // Warm golden sunbeam on floor when curtains open
       if (openT > 0.15) {
-        drawPlane([0, -1.62, 1.55], 1.75, 2.3, [1.0, 0.95, 0.68, 0.24 * openT], { parent: parentM, alpha: true, emissive: 0.9 });
+        drawPlane([0, -1.615, 1.55], 1.75, 2.3, [1.0, 0.95, 0.68, 0.20 * openT], { parent: parentM, alpha: true, emissive: 0.9 });
       }
     }
 
@@ -1489,28 +1524,28 @@
       const it = State.interactives[id];
       const root = Mat4.fromTRS(pos, [0, yaw, 0], [1, 1, 1]);
       // Contact shadow
-      drawPlane([0, 0.015, 0], 1.55, 1.1, [1, 1, 1, 0.7], { parent: root, tex: Textures.shadow, alpha: true });
+      drawPlane([0, 0.022, 0], 1.55, 1.1, [1, 1, 1, 0.65], { parent: root, tex: Textures.shadow, alpha: true });
       // Chest base
       drawBox([0, 0.27, 0], [1.15, 0.54, 0.74], bodyCol, { parent: root, tex: Textures.cabinetDoor, highlight: hl });
-      // Dark interior recess
-      drawBox([0, 0.53, 0], [1.0, 0.04, 0.6], [0.24, 0.16, 0.1, 1], { parent: root });
+      // Dark interior recess (sits cleanly above base top y=0.54 to prevent Z-fighting)
+      drawBox([0, 0.552, 0], [0.98, 0.02, 0.58], [0.22, 0.14, 0.09, 1], { parent: root });
       // Brass bands & clasp
-      drawBox([-0.42, 0.27, 0], [0.09, 0.56, 0.77], trimCol, { parent: root });
-      drawBox([0.42, 0.27, 0], [0.09, 0.56, 0.77], trimCol, { parent: root });
-      drawBox([0, 0.48, 0.39], [0.18, 0.16, 0.06], [0.94, 0.78, 0.32, 1], { parent: root });
+      drawBox([-0.42, 0.27, 0], [0.09, 0.55, 0.77], trimCol, { parent: root });
+      drawBox([0.42, 0.27, 0], [0.09, 0.55, 0.77], trimCol, { parent: root });
+      drawBox([0, 0.48, 0.39], [0.18, 0.16, 0.05], [0.94, 0.78, 0.32, 1], { parent: root });
 
-      // Hinged lid rotates around back top edge (z = -0.37, y = 0.54)
+      // Hinged lid rotates around back top edge (z = -0.37, y = 0.565)
       const lidAngle = -openT * 1.75; // opens backward ~100 deg
-      const lidPivot = Mat4.multiply(root, Mat4.fromTRS([0, 0.54, -0.37], [lidAngle, 0, 0], [1, 1, 1]));
+      const lidPivot = Mat4.multiply(root, Mat4.fromTRS([0, 0.565, -0.37], [lidAngle, 0, 0], [1, 1, 1]));
       drawBox([0, 0.11, 0.37], [1.18, 0.22, 0.76], bodyCol, { parent: lidPivot, highlight: hl });
-      drawBox([-0.42, 0.11, 0.37], [0.09, 0.24, 0.78], trimCol, { parent: lidPivot });
-      drawBox([0.42, 0.11, 0.37], [0.09, 0.24, 0.78], trimCol, { parent: lidPivot });
+      drawBox([-0.42, 0.11, 0.37], [0.09, 0.235, 0.78], trimCol, { parent: lidPivot });
+      drawBox([0.42, 0.11, 0.37], [0.09, 0.235, 0.78], trimCol, { parent: lidPivot });
 
       // Surprise inside!
       if (openT > 0.15) {
         const pop = easeOutCubic(clamp((openT - 0.15) / 0.75, 0, 1));
         const bob = Math.sin(State.time * 4.2) * 0.05 + it.bounce * 0.2;
-        const yPop = 0.42 + pop * 0.42 + bob;
+        const yPop = 0.44 + pop * 0.42 + bob;
         if (surpriseType === 'teddy') {
           const b = [0.76, 0.52, 0.32, 1];
           drawSphere([0, yPop, 0], 0.22 * pop, b, { parent: root });
@@ -1538,8 +1573,8 @@
       const bob = Math.abs(Math.sin(p.walkCycle)) * 0.09 * Math.min(p.speed * 1.2, 1);
       const root = Mat4.fromTRS([p.x, p.y, p.z], [0, p.yaw, 0], [1, 1, 1]);
 
-      // Ground contact shadow
-      drawPlane([0, 0.02, 0], 0.85, 0.85, [1, 1, 1, 0.85], { parent: root, tex: Textures.shadow, alpha: true });
+      // Ground contact shadow (clean layer above rugs & furniture shadows)
+      drawPlane([0, 0.032, 0], 0.85, 0.85, [1, 1, 1, 0.82], { parent: root, tex: Textures.shadow, alpha: true });
 
       const swing = Math.sin(p.walkCycle) * 0.55 * Math.min(p.speed, 1);
       // Legs
@@ -1582,33 +1617,33 @@
       const wallCol1 = [0.98, 0.95, 0.90, 1];
       const wallCol2 = [0.94, 0.97, 0.94, 1];
 
-      // Outer lawn ground apron (grounds the house nicely so it doesn't float in space!)
-      drawBox([0, -0.25, 0], [26, 0.4, 22], [0.64, 0.81, 0.54, 1]);
-      drawBox([0, -0.08, 0], [12.5, 0.16, 9.5], [0.85, 0.81, 0.74, 1]); // Stone foundation plinth
+      // Outer lawn ground apron & foundation plinth (cleanly BELOW y=0 floor top so ZERO Z-fighting!)
+      drawBox([0, -0.36, 0], [26, 0.24, 22], [0.64, 0.81, 0.54, 1]);
+      drawBox([0, -0.16, 0], [12.5, 0.16, 9.5], [0.85, 0.81, 0.74, 1]);
 
       /* =======================================================
          FLOOR 1 (Y = 0.0)
          ======================================================= */
-      // Living Room wood floor + Kitchen tiled floor
-      drawBox([-3.0, -0.05, 0], [6.0, 0.1, 9.0], [1, 1, 1, 1], { tex: Textures.woodFloor, uvScale: [3, 4.5] });
-      drawBox([3.0, -0.05, 0], [6.0, 0.1, 9.0], [1, 1, 1, 1], { tex: Textures.tileKitchen, uvScale: [5, 7.5] });
+      // Living Room wood floor + Kitchen tiled floor (top face at exact y = 0.0, cleanly above plinth y = -0.08)
+      drawBox([-3.0, -0.04, 0], [6.0, 0.08, 9.0], [1, 1, 1, 1], { tex: Textures.woodFloor, uvScale: [3, 4.5] });
+      drawBox([3.0, -0.04, 0], [6.0, 0.08, 9.0], [1, 1, 1, 1], { tex: Textures.tileKitchen, uvScale: [5, 7.5] });
 
       // Floor 1 Outer Walls
-      drawWall([0, wallH/2, -4.5], [12.2, wallH, 0.24], wallCol1, 'back', cut, { tex: Textures.wallCream, uvScale: [4, 1] });
-      drawWall([0, wallH/2,  4.5], [12.2, wallH, 0.24], wallCol1, 'front', cut, { tex: Textures.wallCream, uvScale: [4, 1] });
-      drawWall([-6.0, wallH/2, 0], [0.24, wallH, 9.2], wallCol1, 'left', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
-      drawWall([ 6.0, wallH/2, 0], [0.24, wallH, 9.2], wallCol1, 'right', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
+      drawWall([0, wallH/2, -4.5], [12.24, wallH, 0.24], wallCol1, 'back', cut, { tex: Textures.wallCream, uvScale: [4, 1] });
+      drawWall([0, wallH/2,  4.5], [12.24, wallH, 0.24], wallCol1, 'front', cut, { tex: Textures.wallCream, uvScale: [4, 1] });
+      drawWall([-6.0, wallH/2, 0], [0.24, wallH, 8.76], wallCol1, 'left', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
+      drawWall([ 6.0, wallH/2, 0], [0.24, wallH, 8.76], wallCol1, 'right', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
 
-      // Floor 1 Center Dividing Wall with wide open archway (Z = -1.4..+1.8)
-      drawBox([0, wallH/2, -3.0], [0.22, wallH, 3.0], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
-      drawBox([0, wallH/2,  3.2], [0.22, wallH, 2.6], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
-      drawBox([0, wallH - 0.32, 0.2], [0.26, 0.64, 3.4], [0.85, 0.72, 0.55, 1]); // Warm wood arch beam
+      // Floor 1 Center Dividing Wall with wide open archway (Z = -1.5..+1.9, trimmed cleanly inside outer walls)
+      drawBox([0, wallH/2, -2.94], [0.22, wallH, 2.86], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
+      drawBox([0, wallH/2,  3.14], [0.22, wallH, 2.46], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
+      drawBox([0, wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]); // Warm wood arch beam
 
       // --- LIVING ROOM FURNITURE ---
       // Woven Rug
-      drawPlane([-3.1, 0.012, 0.6], 3.4, 3.2, [1, 1, 1, 1], { tex: Textures.rugWarm });
+      drawPlane([-3.1, 0.015, 0.6], 3.4, 3.2, [1, 1, 1, 1], { tex: Textures.rugWarm });
       // Cozy Sofa
-      drawPlane([-5.0, 0.015, 0.6], 1.6, 2.7, [1, 1, 1, 0.6], { tex: Textures.shadow, alpha: true });
+      drawPlane([-5.0, 0.022, 0.6], 1.6, 2.7, [1, 1, 1, 0.55], { tex: Textures.shadow, alpha: true });
       drawBox([-5.05, 0.32, 0.6], [1.15, 0.45, 2.3], [0.46, 0.64, 0.58, 1]);
       drawBox([-5.48, 0.72, 0.6], [0.32, 0.7, 2.3], [0.40, 0.58, 0.52, 1]);
       drawBox([-5.0, 0.56, -0.45], [1.1, 0.42, 0.24], [0.40, 0.58, 0.52, 1]);
@@ -1617,7 +1652,7 @@
       drawBox([-5.2, 0.68, 0.05], [0.22, 0.32, 0.38], [0.95, 0.78, 0.4, 1], { rot: [0, 0.2, -0.2] });
       drawBox([-5.2, 0.68, 1.15], [0.22, 0.32, 0.38], [0.90, 0.52, 0.42, 1], { rot: [0, -0.2, -0.2] });
       // Coffee Table
-      drawPlane([-3.1, 0.015, 0.7], 1.5, 1.2, [1, 1, 1, 0.55], { tex: Textures.shadow, alpha: true });
+      drawPlane([-3.1, 0.022, 0.7], 1.5, 1.2, [1, 1, 1, 0.5], { tex: Textures.shadow, alpha: true });
       drawBox([-3.1, 0.44, 0.7], [1.2, 0.09, 0.85], [0.76, 0.54, 0.34, 1]);
       [[-3.6,0.38],[-2.6,0.38],[-3.6,1.02],[-2.6,1.02]].forEach(([lx,lz]) => {
         drawCyl([lx, 0.22, lz], 0.045, 0.44, [0.62, 0.42, 0.26, 1]);
@@ -1636,36 +1671,35 @@
         const it = State.interactives.cabinet_living;
         const hl = hintGlow('cabinet_living');
         const ang = it.anim * 1.85;
-        drawBox([-1.25, 0.5, -3.98], [1.52, 1.0, 0.72], [0.78, 0.58, 0.38, 1], { highlight: hl });
-        // Dark shelf inside
-        drawBox([-1.25, 0.5, -3.65], [1.34, 0.84, 0.08], [0.32, 0.22, 0.14, 1]);
+        drawBox([-1.25, 0.5, -3.98], [1.52, 1.0, 0.70], [0.78, 0.58, 0.38, 1], { highlight: hl });
+        // Dark shelf backplate cleanly proud of body front (-3.63) -> zero Z-fighting
+        drawBox([-1.25, 0.5, -3.615], [1.34, 0.84, 0.02], [0.30, 0.20, 0.13, 1]);
         // Top slab
-        drawBox([-1.25, 1.03, -3.96], [1.62, 0.08, 0.8], [0.88, 0.72, 0.52, 1]);
+        drawBox([-1.25, 1.045, -3.96], [1.62, 0.08, 0.8], [0.88, 0.72, 0.52, 1]);
         // Hinged doors
-        drawHingedDoor([-1.98, 0.5, -3.60], [0.36, 0, 0], [0.72, 0.88, 0.07], -ang, [0.95, 0.84, 0.68, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
-        drawHingedDoor([-0.52, 0.5, -3.60], [-0.36, 0, 0], [0.72, 0.88, 0.07], ang, [0.95, 0.84, 0.68, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
+        drawHingedDoor([-1.98, 0.5, -3.56], [0.36, 0, 0], [0.72, 0.88, 0.07], -ang, [0.95, 0.84, 0.68, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
+        drawHingedDoor([-0.52, 0.5, -3.56], [-0.36, 0, 0], [0.72, 0.88, 0.07], ang, [0.95, 0.84, 0.68, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
         // Surprise Teapot & Mug inside!
         if (it.anim > 0.1) {
           const s = easeOutCubic(clamp(it.anim, 0, 1));
-          const popZ = -3.82 + s * 0.25;
+          const popZ = -3.76 + s * 0.28;
           drawSphere([-1.42, 0.36, popZ], 0.19 * s, [0.32, 0.64, 0.86, 1], { emissive: 0.15 });
           drawCyl([-1.42, 0.52, popZ], 0.09 * s, 0.08 * s, [0.96, 0.92, 0.82, 1]);
           drawCyl([-1.02, 0.3, popZ + 0.04], 0.09 * s, 0.18 * s, [0.96, 0.62, 0.48, 1]);
         }
       }
 
-      // Living Room Floor Lamp
+      // Living Room Floor Lamp (steady warm glow, never flashes)
       {
         const on = State.interactives.lamp_living.anim;
-        const hl = hintGlow('lamp_living');
-        drawCyl([-5.1, 0.04, 2.7], 0.26, 0.08, [0.52, 0.38, 0.26, 1], { highlight: hl });
+        drawCyl([-5.1, 0.04, 2.7], 0.26, 0.08, [0.52, 0.38, 0.26, 1]);
         drawCyl([-5.1, 0.85, 2.7], 0.045, 1.6, [0.64, 0.48, 0.32, 1]);
-        drawCyl([-5.1, 1.68, 2.7], 0.34, 0.42, on > 0.5 ? [1.0, 0.92, 0.65, 1] : [0.85, 0.82, 0.75, 1], { emissive: on * 0.85, highlight: hl });
+        drawCyl([-5.1, 1.68, 2.7], 0.34, 0.42, on > 0.5 ? [1.0, 0.92, 0.68, 1] : [0.85, 0.82, 0.75, 1], { emissive: on * 0.8 });
       }
 
       // --- KITCHEN FURNITURE ---
       // Round Kitchen Table + 2 Stools
-      drawPlane([2.45, 0.015, 2.05], 1.7, 1.7, [1, 1, 1, 0.55], { tex: Textures.shadow, alpha: true });
+      drawPlane([2.45, 0.022, 2.05], 1.7, 1.7, [1, 1, 1, 0.5], { tex: Textures.shadow, alpha: true });
       drawCyl([2.45, 0.78, 2.05], 0.68, 0.09, [0.88, 0.74, 0.54, 1]);
       drawCyl([2.45, 0.39, 2.05], 0.14, 0.78, [0.74, 0.58, 0.38, 1]);
       drawCyl([2.45, 0.04, 2.05], 0.42, 0.08, [0.74, 0.58, 0.38, 1]);
@@ -1684,16 +1718,16 @@
         const it = State.interactives.cabinet_kitchen;
         const hl = hintGlow('cabinet_kitchen');
         const ang = it.anim * 1.85;
-        drawBox([5.32, 0.48, 1.3], [0.96, 0.96, 1.56], [0.64, 0.79, 0.68, 1], { highlight: hl });
-        drawBox([5.28, 0.99, 1.3], [1.08, 0.08, 1.66], [0.96, 0.92, 0.85, 1]); // Countertop
-        drawBox([4.85, 0.48, 1.3], [0.06, 0.8, 1.36], [0.24, 0.26, 0.22, 1]);
+        drawBox([5.35, 0.48, 1.3], [0.92, 0.96, 1.54], [0.64, 0.79, 0.68, 1], { highlight: hl });
+        drawBox([5.30, 1.005, 1.3], [1.08, 0.08, 1.62], [0.96, 0.92, 0.85, 1]); // Countertop
+        drawBox([4.875, 0.48, 1.3], [0.02, 0.8, 1.36], [0.24, 0.26, 0.22, 1]);
         // Two hinged kitchen doors facing -X (into kitchen)
-        drawHingedDoor([4.83, 0.48, 0.56], [0, 0, 0.36], [0.07, 0.84, 0.72], -ang, [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
-        drawHingedDoor([4.83, 0.48, 2.04], [0, 0, -0.36], [0.07, 0.84, 0.72], ang, [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
+        drawHingedDoor([4.82, 0.48, 0.56], [0, 0, 0.36], [0.07, 0.84, 0.72], -ang, [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
+        drawHingedDoor([4.82, 0.48, 2.04], [0, 0, -0.36], [0.07, 0.84, 0.72], ang, [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
         // Cookie Jar Surprise!
         if (it.anim > 0.1) {
           const s = easeOutCubic(it.anim);
-          const cx = 5.15 - s * 0.36;
+          const cx = 5.12 - s * 0.38;
           drawCyl([cx, 0.32, 1.15], 0.17 * s, 0.34 * s, [0.96, 0.84, 0.55, 1], { emissive: 0.12 });
           drawSphere([cx, 0.52, 1.15], 0.12 * s, [0.88, 0.38, 0.34, 1]);
           drawCyl([cx, 0.22, 1.56], 0.18 * s, 0.12 * s, [0.88, 0.56, 0.32, 1]); // Pie!
@@ -1705,19 +1739,19 @@
         const it = State.interactives.drawer_kitchen;
         const hl = hintGlow('drawer_kitchen');
         const pull = it.anim * 0.62;
-        drawBox([5.32, 0.48, 2.85], [0.96, 0.96, 1.4], [0.64, 0.79, 0.68, 1]);
-        drawBox([5.28, 0.99, 2.85], [1.08, 0.08, 1.48], [0.96, 0.92, 0.85, 1]);
+        drawBox([5.35, 0.48, 2.86], [0.92, 0.96, 1.40], [0.64, 0.79, 0.68, 1]);
+        drawBox([5.30, 1.005, 2.86], [1.08, 0.08, 1.46], [0.96, 0.92, 0.85, 1]);
         // Sliding drawer box
-        const dx = 5.2 - pull;
-        drawBox([dx, 0.65, 2.85], [0.85, 0.34, 1.02], [0.82, 0.90, 0.84, 1], { highlight: hl });
-        drawBox([dx - 0.44, 0.65, 2.85], [0.07, 0.38, 1.08], [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl });
-        drawBox([dx - 0.5, 0.66, 2.85], [0.06, 0.06, 0.28], [0.9, 0.74, 0.36, 1]); // Handle
+        const dx = 5.18 - pull;
+        drawBox([dx, 0.65, 2.86], [0.82, 0.34, 1.02], [0.82, 0.90, 0.84, 1], { highlight: hl });
+        drawBox([dx - 0.44, 0.65, 2.86], [0.07, 0.38, 1.08], [0.74, 0.86, 0.77, 1], { tex: Textures.cabinetDoor, highlight: hl });
+        drawBox([dx - 0.50, 0.66, 2.86], [0.06, 0.06, 0.28], [0.9, 0.74, 0.36, 1]); // Handle
         // Cupcakes inside drawer!
         if (it.anim > 0.12) {
-          drawCyl([dx - 0.12, 0.84, 2.68], 0.1, 0.12, [0.95, 0.68, 0.74, 1]);
-          drawSphere([dx - 0.12, 0.93, 2.68], 0.09, [0.98, 0.92, 0.82, 1]);
-          drawCyl([dx - 0.12, 0.84, 3.02], 0.1, 0.12, [0.64, 0.82, 0.95, 1]);
-          drawSphere([dx - 0.12, 0.93, 3.02], 0.09, [0.98, 0.84, 0.45, 1]);
+          drawCyl([dx - 0.12, 0.84, 2.69], 0.1, 0.12, [0.95, 0.68, 0.74, 1]);
+          drawSphere([dx - 0.12, 0.93, 2.69], 0.09, [0.98, 0.92, 0.82, 1]);
+          drawCyl([dx - 0.12, 0.84, 3.03], 0.1, 0.12, [0.64, 0.82, 0.95, 1]);
+          drawSphere([dx - 0.12, 0.93, 3.03], 0.09, [0.98, 0.84, 0.45, 1]);
         }
       }
 
@@ -1726,17 +1760,19 @@
         drawWindowWithCurtains('curtain_kitchen', [5.85, 1.65, -0.3], 'right', State.interactives.curtain_kitchen.anim, [0.95, 0.96, 0.86, 1]);
       }
 
-      // --- STAIRCASE (12 warm wooden steps going X: 0.8 -> 5.2, Y: 0 -> 3.2) ---
+      // --- STAIRCASE (12 crisp non-overlapping wooden steps going X: 0.9 -> 5.2, Y: 0 -> 3.2) ---
       {
         const hl = hintGlow(State.activeFloor === 1 ? 'stairs_up' : 'stairs_down');
         const steps = 12;
+        const stepW = 4.3 / steps;
         for (let i = 0; i < steps; i++) {
-          const sx = 0.9 + (i + 0.5) * (4.3 / steps);
+          const sx = 0.9 + (i + 0.5) * stepW;
           const sy = (i + 1) * (FLOOR_H / steps);
-          drawBox([sx, sy - 0.13, -3.55], [4.3 / steps + 0.04, 0.26, 1.6], [0.80, 0.59, 0.38, 1], { tex: Textures.woodFloor, highlight: hl * 0.65 });
-          // Under-stair riser fill
-          if (i < steps - 1) {
-            drawBox([sx, (sy - 0.26) / 2, -3.55], [4.3 / steps, sy - 0.26, 1.54], [0.92, 0.88, 0.81, 1]);
+          drawBox([sx, sy - 0.12, -3.55], [stepW - 0.006, 0.24, 1.6], [0.80, 0.59, 0.38, 1], { tex: Textures.woodFloor, highlight: hl * 0.6 });
+          // Under-stair riser fill (cleanly inset so zero Z-fighting with step faces)
+          const riserH = sy - 0.25;
+          if (i < steps - 1 && riserH > 0.04) {
+            drawBox([sx, riserH / 2, -3.55], [stepW - 0.01, riserH, 1.48], [0.92, 0.88, 0.81, 1]);
           }
         }
         // Handrail & Balusters
@@ -1754,12 +1790,12 @@
         const it = State.interactives.cabinet_stairs;
         const hl = hintGlow('cabinet_stairs');
         const ang = it.anim * 1.9;
-        drawBox([3.6, 0.55, -2.85], [1.1, 1.05, 0.55], [0.74, 0.54, 0.34, 1], { highlight: hl });
-        drawBox([3.6, 0.55, -2.60], [0.92, 0.9, 0.06], [0.24, 0.18, 0.12, 1]);
-        drawHingedDoor([3.08, 0.55, -2.56], [0.5, 0, 0], [1.0, 0.94, 0.07], -ang, [0.88, 0.72, 0.50, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
+        drawBox([3.6, 0.55, -2.86], [1.1, 1.05, 0.52], [0.74, 0.54, 0.34, 1], { highlight: hl });
+        drawBox([3.6, 0.55, -2.585], [0.92, 0.9, 0.02], [0.24, 0.18, 0.12, 1]);
+        drawHingedDoor([3.08, 0.55, -2.53], [0.5, 0, 0], [1.0, 0.94, 0.07], -ang, [0.88, 0.72, 0.50, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'front' });
         if (it.anim > 0.1) {
           const s = easeOutCubic(it.anim);
-          const bz = -2.75 + s * 0.35;
+          const bz = -2.72 + s * 0.35;
           // Toy Sailboat!
           drawBox([3.6, 0.24, bz], [0.46*s, 0.16*s, 0.22*s], [0.86, 0.34, 0.3, 1]);
           drawCyl([3.6, 0.52, bz], 0.025*s, 0.46*s, [0.65, 0.45, 0.25, 1]);
@@ -1773,7 +1809,7 @@
       if (showF2) {
         const y2 = FLOOR_H;
 
-        // Floor 2 Slab (split cleanly around the stairwell hole X: [0.6..5.8], Z: [-4.5..-2.6])
+        // Floor 2 Slab (non-overlapping panels cleanly framing stairwell hole X: [0.7..5.9], Z: [-4.5..-2.6])
         drawBox([-3.0, y2 - 0.06, 0], [6.0, 0.12, 9.0], [1, 1, 1, 1], { tex: Textures.woodFloor, uvScale: [3, 4.5] });
         drawBox([3.0, y2 - 0.06, 0.95], [6.0, 0.12, 7.1], [1, 1, 1, 1], { tex: Textures.woodFloor, uvScale: [3, 3.5] });
         drawBox([0.35, y2 - 0.06, -3.55], [0.7, 0.12, 1.9], [1, 1, 1, 1], { tex: Textures.woodFloor });
@@ -1786,38 +1822,38 @@
 
         // Only draw Floor 2 walls & furniture when actually on Floor 2 (in 1st-person on 1F, Floor 2 slab acts as cozy ceiling!)
         if (State.activeFloor === 2 || State.perspective === 'firstperson') {
-          drawWall([0, y2 + wallH/2, -4.5], [12.2, wallH, 0.24], wallCol2, 'back', cut, { tex: Textures.wallBedroom, uvScale: [4, 1] });
-          drawWall([0, y2 + wallH/2,  4.5], [12.2, wallH, 0.24], wallCol2, 'front', cut, { tex: Textures.wallBedroom, uvScale: [4, 1] });
-          drawWall([-6.0, y2 + wallH/2, 0], [0.24, wallH, 9.2], wallCol2, 'left', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
-          drawWall([ 6.0, y2 + wallH/2, 0], [0.24, wallH, 9.2], wallCol2, 'right', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
+          drawWall([0, y2 + wallH/2, -4.5], [12.24, wallH, 0.24], wallCol2, 'back', cut, { tex: Textures.wallBedroom, uvScale: [4, 1] });
+          drawWall([0, y2 + wallH/2,  4.5], [12.24, wallH, 0.24], wallCol2, 'front', cut, { tex: Textures.wallBedroom, uvScale: [4, 1] });
+          drawWall([-6.0, y2 + wallH/2, 0], [0.24, wallH, 8.76], wallCol2, 'left', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
+          drawWall([ 6.0, y2 + wallH/2, 0], [0.24, wallH, 8.76], wallCol2, 'right', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
 
           // Upstairs Center Dividing Wall with wide open archway
-          drawBox([0, y2 + wallH/2, -3.0], [0.22, wallH, 3.0], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
-          drawBox([0, y2 + wallH/2,  3.2], [0.22, wallH, 2.6], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
-          drawBox([0, y2 + wallH - 0.32, 0.2], [0.26, 0.64, 3.4], [0.85, 0.72, 0.55, 1]);
+          drawBox([0, y2 + wallH/2, -2.94], [0.22, wallH, 2.86], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
+          drawBox([0, y2 + wallH/2,  3.14], [0.22, wallH, 2.46], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
+          drawBox([0, y2 + wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]);
 
           // --- PLAYROOM (Right side of 2F) ---
           drawPlane([2.8, y2 + 0.015, 1.3], 3.0, 2.8, [1, 1, 1, 1], { tex: Textures.rugWarm });
           // Pirate Treasure Chest (Golden Crown Surprise!)
-          drawChest('chest_upstairs', [4.5, y2, 1.7], -Math.PI / 2, State.interactives.chest_upstairs.anim, [0.66, 0.40, 0.24, 1], [0.92, 0.75, 0.28, 1], 'crown');
+          drawChest('chest_upstairs', [4.5, y2, 1.85], -Math.PI / 2, State.interactives.chest_upstairs.anim, [0.66, 0.40, 0.24, 1], [0.92, 0.75, 0.28, 1], 'crown');
 
-          // Playroom Toy Cabinet
+          // Playroom Toy Cabinet (clean clearance from top of stairs!)
           {
             const it = State.interactives.cabinet_upstairs;
             const hl = hintGlow('cabinet_upstairs');
             const ang = it.anim * 1.85;
-            drawBox([5.3, y2 + 0.68, -0.5], [0.92, 1.36, 1.56], [0.48, 0.68, 0.84, 1], { highlight: hl });
-            drawBox([4.84, y2 + 0.68, -0.5], [0.06, 1.18, 1.38], [0.22, 0.28, 0.36, 1]);
-            drawHingedDoor([4.82, y2 + 0.68, -1.24], [0, 0, 0.36], [0.07, 1.24, 0.72], -ang, [0.62, 0.79, 0.92, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
-            drawHingedDoor([4.82, y2 + 0.68,  0.24], [0, 0, -0.36], [0.07, 1.24, 0.72], ang, [0.62, 0.79, 0.92, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
+            drawBox([5.35, y2 + 0.68, -0.25], [0.90, 1.36, 1.54], [0.48, 0.68, 0.84, 1], { highlight: hl });
+            drawBox([4.885, y2 + 0.68, -0.25], [0.02, 1.18, 1.38], [0.22, 0.28, 0.36, 1]);
+            drawHingedDoor([4.83, y2 + 0.68, -0.99], [0, 0, 0.36], [0.07, 1.24, 0.72], -ang, [0.62, 0.79, 0.92, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
+            drawHingedDoor([4.83, y2 + 0.68,  0.49], [0, 0, -0.36], [0.07, 1.24, 0.72], ang, [0.62, 0.79, 0.92, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'left' });
             if (it.anim > 0.1) {
               const s = easeOutCubic(it.anim);
-              const bx = 5.15 - s * 0.36;
+              const bx = 5.14 - s * 0.38;
               // Colorful toy blocks & train
-              drawBox([bx, y2 + 0.34, -0.78], [0.22*s, 0.22*s, 0.22*s], [0.94, 0.42, 0.38, 1]);
-              drawBox([bx, y2 + 0.56, -0.78], [0.18*s, 0.18*s, 0.18*s], [0.96, 0.80, 0.32, 1]);
-              drawBox([bx, y2 + 0.34, -0.24], [0.26*s, 0.22*s, 0.42*s], [0.36, 0.74, 0.52, 1]);
-              drawCyl([bx, y2 + 0.52, -0.14], 0.06*s, 0.16*s, [0.22, 0.26, 0.32, 1]);
+              drawBox([bx, y2 + 0.34, -0.53], [0.22*s, 0.22*s, 0.22*s], [0.94, 0.42, 0.38, 1]);
+              drawBox([bx, y2 + 0.56, -0.53], [0.18*s, 0.18*s, 0.18*s], [0.96, 0.80, 0.32, 1]);
+              drawBox([bx, y2 + 0.34,  0.01], [0.26*s, 0.22*s, 0.42*s], [0.36, 0.74, 0.52, 1]);
+              drawCyl([bx, y2 + 0.52,  0.11], 0.06*s, 0.16*s, [0.22, 0.26, 0.32, 1]);
             }
           }
 
@@ -1833,7 +1869,7 @@
             const it = State.interactives.bed_upstairs;
             const hl = hintGlow('bed_upstairs');
             const sq = Math.sin(it.bounce * Math.PI * 3) * 0.1 * it.bounce;
-            drawPlane([-4.2, y2 + 0.015, -2.4], 2.5, 2.8, [1, 1, 1, 0.6], { tex: Textures.shadow, alpha: true });
+            drawPlane([-4.2, y2 + 0.022, -2.4], 2.5, 2.8, [1, 1, 1, 0.55], { tex: Textures.shadow, alpha: true });
             // Wooden frame + headboard
             drawBox([-4.2, y2 + 0.26, -2.4], [2.15, 0.34, 2.45], [0.76, 0.55, 0.36, 1], { highlight: hl });
             drawBox([-4.2, y2 + 0.84, -3.58], [2.22, 1.12, 0.16], [0.68, 0.48, 0.30, 1], { highlight: hl });
@@ -1850,16 +1886,16 @@
             const it = State.interactives.wardrobe_bedroom;
             const hl = hintGlow('wardrobe_bedroom');
             const ang = it.anim * 1.85;
-            drawBox([-5.28, y2 + 1.05, 2.0], [0.98, 2.1, 1.68], [0.72, 0.52, 0.36, 1], { highlight: hl });
-            drawBox([-4.80, y2 + 1.05, 2.0], [0.06, 1.9, 1.48], [0.24, 0.17, 0.12, 1]);
-            drawBox([-5.25, y2 + 2.14, 2.0], [1.08, 0.1, 1.78], [0.64, 0.45, 0.30, 1]);
+            drawBox([-5.32, y2 + 1.05, 2.0], [0.92, 2.1, 1.66], [0.72, 0.52, 0.36, 1], { highlight: hl });
+            drawBox([-4.845, y2 + 1.05, 2.0], [0.02, 1.9, 1.48], [0.24, 0.17, 0.12, 1]);
+            drawBox([-5.28, y2 + 2.155, 2.0], [1.08, 0.1, 1.78], [0.64, 0.45, 0.30, 1]);
             // Tall doors facing +X (into bedroom)
-            drawHingedDoor([-4.78, y2 + 1.05, 1.20], [0, 0, 0.38], [0.07, 1.94, 0.76], ang, [0.88, 0.72, 0.54, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'right' });
-            drawHingedDoor([-4.78, y2 + 1.05, 2.80], [0, 0, -0.38], [0.07, 1.94, 0.76], -ang, [0.88, 0.72, 0.54, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'right' });
+            drawHingedDoor([-4.79, y2 + 1.05, 1.20], [0, 0, 0.38], [0.07, 1.94, 0.76], ang, [0.88, 0.72, 0.54, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'right' });
+            drawHingedDoor([-4.79, y2 + 1.05, 2.80], [0, 0, -0.38], [0.07, 1.94, 0.76], -ang, [0.88, 0.72, 0.54, 1], { tex: Textures.cabinetDoor, highlight: hl, knobSide: 'right' });
             // Hanging coats + Toy Rocket Surprise!
             if (it.anim > 0.1) {
               const s = easeOutCubic(it.anim);
-              const rx = -5.12 + s * 0.42;
+              const rx = -5.12 + s * 0.44;
               drawBox([rx, y2 + 1.38, 1.65], [0.22*s, 0.72*s, 0.36*s], [0.92, 0.72, 0.34, 1]); // Yellow coat
               drawBox([rx, y2 + 1.38, 2.35], [0.22*s, 0.72*s, 0.36*s], [0.46, 0.68, 0.88, 1]); // Blue coat
               // Toy Rocket!
@@ -1884,9 +1920,9 @@
               drawBox([-1.9, y2 + 0.54, dz + 0.1], [0.34, 0.08, 0.26], [0.32, 0.48, 0.82, 1], { emissive: 0.22 });
               drawSphere([-1.9, y2 + 0.60, dz + 0.1], 0.06, [0.99, 0.88, 0.35, 1], { emissive: 0.65 });
             }
-            // Nightlight lamp on top
-            drawCyl([-1.9, y2 + 0.84, -3.82], 0.12, 0.24, [0.88, 0.74, 0.56, 1], { highlight: hintGlow('lamp_bedroom') });
-            drawSphere([-1.9, y2 + 1.06, -3.82], 0.19, lm.anim > 0.5 ? [1.0, 0.90, 0.58, 1] : [0.84, 0.84, 0.82, 1], { emissive: lm.anim * 0.9, highlight: hintGlow('lamp_bedroom') });
+            // Nightlight lamp on top (steady glow, no flashing)
+            drawCyl([-1.9, y2 + 0.84, -3.82], 0.12, 0.24, [0.88, 0.74, 0.56, 1]);
+            drawSphere([-1.9, y2 + 1.06, -3.82], 0.19, lm.anim > 0.5 ? [1.0, 0.90, 0.60, 1] : [0.84, 0.84, 0.82, 1], { emissive: lm.anim * 0.85 });
           }
 
           // Bedroom Window & Curtains
@@ -1900,9 +1936,9 @@
          WAYPOINT PADS (in Waypoints mode) & TAP RIPPLE
          ======================================================= */
       if (State.navMode === 'waypoints') {
-        const pulse = 0.88 + 0.12 * Math.sin(State.time * 4.2);
+        const pulse = 0.92 + 0.08 * Math.sin(State.time * 3.0);
         WAYPOINTS.filter(w => w.floor === State.activeFloor).forEach(w => {
-          const y = (w.floor - 1) * FLOOR_H + 0.03;
+          const y = (w.floor - 1) * FLOOR_H + 0.038;
           const col = w.triggers ? [0.96, 0.68, 0.25, 0.9] : [0.32, 0.76, 0.62, 0.88];
           drawPlane([w.x, y, w.z], 0.95 * pulse, 0.95 * pulse, col, { tex: Textures.ring, alpha: true, emissive: 0.85 });
         });
@@ -1911,7 +1947,7 @@
       if (State.floorRipple.age < 0.75) {
         const t = State.floorRipple.age / 0.75;
         const sz = 0.35 + t * 1.1;
-        drawPlane([State.floorRipple.x, State.floorRipple.y + 0.035, State.floorRipple.z], sz, sz, [0.28, 0.78, 0.62, (1 - t) * 0.95], { tex: Textures.ring, alpha: true, emissive: 0.9 });
+        drawPlane([State.floorRipple.x, State.floorRipple.y + 0.042, State.floorRipple.z], sz, sz, [0.28, 0.78, 0.62, (1 - t) * 0.95], { tex: Textures.ring, alpha: true, emissive: 0.9 });
       }
 
       // Explorer character
@@ -2289,6 +2325,7 @@
       State.time += dt;
       State.floorRipple.age += dt;
       const p = State.player;
+      if (p.stairCooldown > 0) p.stairCooldown = Math.max(0, p.stairCooldown - dt);
 
       // Animate all interactive objects smoothly
       Object.values(State.interactives).forEach(it => {
@@ -2299,7 +2336,7 @@
       // Handle stair climbing sequence
       if (p.climbing) {
         const cl = p.climbing;
-        cl.t += dt / 1.35;
+        cl.t += dt / 1.45;
         const goingUp = cl.toFloor > cl.fromFloor;
         const u = clamp(cl.t, 0, 1);
         const stairU = goingUp ? u : (1 - u);
@@ -2310,24 +2347,26 @@
           updateFloorButtons();
         }
 
-        if (stairU < 0.12) {
-          const s = stairU / 0.12;
-          p.x = lerp(0.65, 0.9, s);
-          p.z = lerp(-2.45, -3.55, s);
+        if (stairU < 0.16) {
+          const s = stairU / 0.16;
+          p.x = lerp(1.0, 0.9, s);
+          p.z = lerp(-1.65, -3.55, s);
           p.y = 0;
-        } else if (stairU > 0.88) {
-          const s = (stairU - 0.88) / 0.12;
-          p.x = lerp(5.05, 4.9, s);
-          p.z = lerp(-3.55, -1.9, s);
+          p.yaw = goingUp ? Math.PI : 0;
+        } else if (stairU > 0.84) {
+          const s = (stairU - 0.84) / 0.16;
+          p.x = lerp(5.05, 4.2, s);
+          p.z = lerp(-3.55, -1.75, s);
           p.y = FLOOR_H;
+          p.yaw = goingUp ? 0 : Math.PI;
         } else {
-          const s = (stairU - 0.12) / 0.76;
+          const s = (stairU - 0.16) / 0.68;
           p.x = lerp(0.9, 5.05, s);
           p.z = -3.55;
           p.y = lerp(0, FLOOR_H, s);
+          p.yaw = goingUp ? Math.PI / 2 : -Math.PI / 2;
         }
 
-        p.yaw = goingUp ? Math.PI / 2 : -Math.PI / 2;
         p.speed = 1.0;
         p.walkCycle += dt * 11;
         stepSoundTimer += dt;
@@ -2335,7 +2374,14 @@
 
         if (cl.t >= 1) {
           State.activeFloor = cl.toFloor;
-          p.y = (cl.toFloor - 1) * FLOOR_H;
+          if (cl.toFloor === 1) {
+            p.x = 1.0; p.z = -1.65; p.y = 0;
+          } else {
+            p.x = 4.2; p.z = -1.75; p.y = FLOOR_H;
+          }
+          p.yaw = 0; // face out into the room, away from stairs
+          p.stairCooldown = 1.25; // prevent accidental bounce back onto stairs
+          resolveCollisions(p, cl.toFloor);
           p.climbing = null;
           updateFloorButtons();
           showToast(cl.toFloor === 2 ? '⬆️ Arrived Upstairs!' : '⬇️ Arrived Downstairs!');
@@ -2412,6 +2458,7 @@
       let best = null, bestD = 2.35;
       Object.values(State.interactives).forEach(it => {
         if (it.floor !== State.activeFloor) return;
+        if (it.kind === 'stairs' && (p.stairCooldown || 0) > 0) return;
         const d = Math.hypot(p.x - it.interactSpot[0], p.z - it.interactSpot[1]);
         if (d < bestD) { bestD = d; best = it; }
       });
@@ -2477,7 +2524,7 @@
           const isStair = it.kind === 'stairs';
           const isSurprise = it.surpriseId && !State.discovered.has(it.surpriseId);
           if (!isSurprise && !isStair) return;
-          const bob = Math.sin(State.time * 3.2 + it.pos[0]) * 0.12;
+          const bob = Math.sin(State.time * 2.6 + it.pos[0]) * 0.08;
           const pt = projectToScreen(it.pos[0], it.pos[1] + it.box[1] * 0.55 + 0.35 + bob, it.pos[2]);
           if (!pt) return;
           const [sx, sy] = pt;
@@ -2531,7 +2578,7 @@
       buildSceneDrawLists();
 
       const aspect = canvas.width / Math.max(1, canvas.height);
-      const proj = Mat4.perspective((State.cam.fov * Math.PI) / 180, aspect, 0.12, 65.0);
+      const proj = Mat4.perspective((State.cam.fov * Math.PI) / 180, aspect, 0.28, 55.0);
       const view = Mat4.lookAt(State.cam.eye, State.cam.target, [0, 1, 0]);
       lastVP = Mat4.multiply(proj, view);
       lastInvVP = Mat4.invert(lastVP) || Mat4.identity();
