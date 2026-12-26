@@ -1044,6 +1044,8 @@
       cam: {
         eye: [0, 9.5, 13.5],
         target: [-1.2, 1.1, 0],
+        panX: -2.0,
+        panZ: 1.0,
         yaw: 0,                 // orbit yaw in radians
         targetYaw: 0,
         baseYaw: 0,
@@ -1056,7 +1058,8 @@
         intentTimer: 0,
         intentAngle: 0,
         peekZoom: 0,
-        statusLabel: ''
+        statusLabel: '',
+        wallH: { front: 0.28, back: 3.2, left: 3.2, right: 3.2, centerBack: 3.2, centerFront: 3.2 }
       },
 
       // Visual tap ripple on 3D floor
@@ -1468,29 +1471,58 @@
       return 0;
     }
 
-    /* Compute which outer walls should cut away based on camera position */
+    function segCrossesZ(x1, z1, x2, z2, zWall, xMin, xMax) {
+      if ((z1 - zWall) * (z2 - zWall) > 0) return false;
+      const dz = z2 - z1;
+      if (Math.abs(dz) < 1e-5) return false;
+      const t = (zWall - z1) / dz;
+      if (t < 0 || t > 1) return false;
+      const xHit = x1 + (x2 - x1) * t;
+      return xHit >= xMin && xHit <= xMax;
+    }
+
+    function segCrossesX(x1, z1, x2, z2, xWall, zMin, zMax) {
+      if ((x1 - xWall) * (x2 - xWall) > 0) return false;
+      const dx = x2 - x1;
+      if (Math.abs(dx) < 1e-5) return false;
+      const t = (xWall - x1) / dx;
+      if (t < 0 || t > 1) return false;
+      const zHit = z1 + (z2 - z1) * t;
+      return zHit >= zMin && zHit <= zMax;
+    }
+
+    /* Compute which outer & middle walls should lower based on camera & player line-of-sight */
     function getWallCutaway() {
       if (State.perspective === 'firstperson' || !State.cutawayWalls) {
-        return { front: false, back: false, left: false, right: false };
+        return { front: false, back: false, left: false, right: false, centerBack: false, centerFront: false };
       }
       const ex = State.cam.eye[0], ez = State.cam.eye[2];
-      return {
-        front: ez > 2.2,
-        back:  ez < -2.2,
-        right: ex > 4.2,
-        left:  ex < -4.2
-      };
+      const px = State.player.x, pz = State.player.z;
+
+      const front = ez > 2.2 || segCrossesZ(ex, ez, px, pz, 4.5, -6.4, 6.4);
+      const back  = ez < -2.2 || segCrossesZ(ex, ez, px, pz, -4.5, -6.4, 6.4);
+      const right = ex > 4.2 || segCrossesX(ex, ez, px, pz, 6.0, -4.8, 4.8) || (px > 3.6 && ex > 2.0);
+      const left  = ex < -4.2 || segCrossesX(ex, ez, px, pz, -6.0, -4.8, 4.8) || (px < -3.6 && ex < -2.0);
+
+      // Middle dividing wall segments: lower smoothly whenever between camera & player (or player tucked right behind them)
+      const centerBack  = segCrossesX(ex, ez, px, pz, 0, -4.6, -0.9) ||
+                          segCrossesX(ex, ez, px, pz + 0.45, 0, -4.6, -1.0) ||
+                          (Math.abs(px) < 1.3 && pz < -1.1 && ex * px <= 0.4);
+      const centerFront = segCrossesX(ex, ez, px, pz, 0, 1.3, 4.6) ||
+                          segCrossesX(ex, ez, px, pz - 0.45, 0, 1.4, 4.6) ||
+                          (Math.abs(px) < 1.6 && pz > 0.6 && ez > 2.2);
+
+      return { front, back, left, right, centerBack, centerFront };
     }
 
     function drawWall(pos, size, color, side, cut, opts = {}) {
-      if (cut[side]) {
-        // Low architectural stub so room layout remains crystal clear
-        const stubH = 0.28;
-        const stubY = pos[1] - size[1] * 0.5 + stubH * 0.5;
-        drawBox([pos[0], stubY, pos[2]], [size[0], stubH, size[2]], [0.92, 0.88, 0.82, 1], opts);
-      } else {
-        drawBox(pos, size, color, opts);
-      }
+      const h = State.perspective === 'firstperson' || !State.cutawayWalls
+        ? size[1]
+        : (State.cam.wallH[side] !== undefined ? State.cam.wallH[side] : (cut[side] ? 0.28 : size[1]));
+      const bottomY = pos[1] - size[1] * 0.5;
+      const drawY = bottomY + h * 0.5;
+      const col = h < 0.7 ? [0.92, 0.88, 0.82, 1] : color;
+      drawBox([pos[0], drawY, pos[2]], [size[0], h, size[2]], col, opts);
     }
 
     /* Draw interactive hinged door around a pivot point */
@@ -1659,10 +1691,12 @@
       drawWall([-6.0, wallH/2, 0], [0.24, wallH, 8.76], wallCol1, 'left', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
       drawWall([ 6.0, wallH/2, 0], [0.24, wallH, 8.76], wallCol1, 'right', cut, { tex: Textures.wallCream, uvScale: [3, 1] });
 
-      // Floor 1 Center Dividing Wall with wide open archway (Z = -1.5..+1.9, trimmed cleanly inside outer walls)
-      drawBox([0, wallH/2, -2.94], [0.22, wallH, 2.86], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
-      drawBox([0, wallH/2,  3.14], [0.22, wallH, 2.46], [0.95, 0.92, 0.86, 1], { tex: Textures.wallCream });
-      drawBox([0, wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]); // Warm wood arch beam
+      // Floor 1 Center Dividing Wall with wide open archway (auto-lowers if blocking character)
+      drawWall([0, wallH/2, -2.94], [0.22, wallH, 2.86], [0.95, 0.92, 0.86, 1], 'centerBack', cut, { tex: Textures.wallCream });
+      drawWall([0, wallH/2,  3.14], [0.22, wallH, 2.46], [0.95, 0.92, 0.86, 1], 'centerFront', cut, { tex: Textures.wallCream });
+      if (State.perspective === 'firstperson' || !State.cutawayWalls || (State.cam.wallH.centerBack > 2.2 && State.cam.wallH.centerFront > 2.2)) {
+        drawBox([0, wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]); // Warm wood arch beam
+      }
 
       // --- LIVING ROOM FURNITURE ---
       // Woven Rug
@@ -1852,10 +1886,12 @@
           drawWall([-6.0, y2 + wallH/2, 0], [0.24, wallH, 8.76], wallCol2, 'left', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
           drawWall([ 6.0, y2 + wallH/2, 0], [0.24, wallH, 8.76], wallCol2, 'right', cut, { tex: Textures.wallBedroom, uvScale: [3, 1] });
 
-          // Upstairs Center Dividing Wall with wide open archway
-          drawBox([0, y2 + wallH/2, -2.94], [0.22, wallH, 2.86], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
-          drawBox([0, y2 + wallH/2,  3.14], [0.22, wallH, 2.46], [0.93, 0.96, 0.93, 1], { tex: Textures.wallBedroom });
-          drawBox([0, y2 + wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]);
+          // Upstairs Center Dividing Wall with wide open archway (auto-lowers if blocking character)
+          drawWall([0, y2 + wallH/2, -2.94], [0.22, wallH, 2.86], [0.93, 0.96, 0.93, 1], 'centerBack', cut, { tex: Textures.wallBedroom });
+          drawWall([0, y2 + wallH/2,  3.14], [0.22, wallH, 2.46], [0.93, 0.96, 0.93, 1], 'centerFront', cut, { tex: Textures.wallBedroom });
+          if (State.perspective === 'firstperson' || !State.cutawayWalls || (State.cam.wallH.centerBack > 2.2 && State.cam.wallH.centerFront > 2.2)) {
+            drawBox([0, y2 + wallH - 0.32, 0.2], [0.26, 0.62, 3.44], [0.85, 0.72, 0.55, 1]);
+          }
 
           // --- PLAYROOM (Right side of 2F) ---
           drawPlane([2.8, y2 + 0.015, 1.3], 3.0, 2.8, [1, 1, 1, 1], { tex: Textures.rugWarm });
@@ -2443,14 +2479,30 @@
       let desiredEye, desiredTarget, desiredFov;
       const floorBaseY = (State.activeFloor - 1) * FLOOR_H;
       const zoomScale = 1 - c.peekZoom * 0.09;
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      const portraitBoost = aspect < 1.0 ? clamp((1.0 - aspect) / 0.55, 0, 1) : 0;
 
       if (State.perspective === 'dollhouse') {
-        const dist = lerp(11.8, 16.5, calm) * zoomScale;
-        const height = lerp(7.8, 11.4, calm) * zoomScale;
-        desiredFov = lerp(42, 28, calm);
-        // Very gentle deadzone follow so small steps barely shake the house!
-        const tx = clamp(p.x * 0.45, -2.4, 2.4);
-        const tz = clamp(p.z * 0.35, -1.6, 1.6);
+        // Portrait phones get a gentle zoom-out + wider pan range so character never walks off-screen!
+        const portScale = 1 + portraitBoost * 0.24;
+        const dist = lerp(11.8, 16.5, calm) * zoomScale * portScale;
+        const height = lerp(7.8, 11.4, calm) * zoomScale * portScale;
+        desiredFov = lerp(42, 28, calm) + portraitBoost * 5.0;
+
+        // Calm deadzone pan: tiny steps don't wiggle the camera, but walking toward ANY wall smoothly follows you!
+        const deadX = 0.85, deadZ = 0.70;
+        const maxPanX = lerp(3.2, 4.45, portraitBoost);
+        const maxPanZ = lerp(2.2, 2.85, portraitBoost);
+        const targetPanX = clamp(p.x, -maxPanX, maxPanX);
+        const targetPanZ = clamp(p.z, -maxPanZ, maxPanZ);
+        if (Math.abs(targetPanX - c.panX) > deadX) {
+          c.panX = lerp(c.panX, targetPanX - Math.sign(targetPanX - c.panX) * deadX, clamp(dt * 4.5, 0, 1));
+        }
+        if (Math.abs(targetPanZ - c.panZ) > deadZ) {
+          c.panZ = lerp(c.panZ, targetPanZ - Math.sign(targetPanZ - c.panZ) * deadZ, clamp(dt * 4.5, 0, 1));
+        }
+        const tx = c.panX;
+        const tz = c.panZ;
         desiredTarget = [tx, floorBaseY + 1.15, tz];
         desiredEye = [
           tx + Math.sin(c.yaw) * dist,
@@ -2515,6 +2567,14 @@
         c.target[i] = lerp(c.target[i], desiredTarget[i], smooth);
       }
       c.fov = lerp(c.fov, desiredFov, clamp(dt * 6, 0, 1));
+
+      // Smoothly glide blocking walls down/up so they never abruptly pop
+      const cutNow = getWallCutaway();
+      const wallRate = clamp(dt * 9.5, 0, 1);
+      for (const side in c.wallH) {
+        const targetH = cutNow[side] ? 0.28 : FLOOR_H;
+        c.wallH[side] = lerp(c.wallH[side], targetH, wallRate);
+      }
     }
 
     /* =========================================================================
